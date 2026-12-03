@@ -1,0 +1,2129 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Verb Gym — Irregular Verbs Trainer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F0F5F3'/%3E%3Cpath d='M9 11v10M23 11v10M6 13v6M26 13v6' stroke='%23D9480F' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M9 16h14' stroke='%230C2227' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;500;700&display=swap">
+  <style>
+  :root{
+    color-scheme:light;
+    --bg:#F0F5F3; --surface:#FFFFFF; --surface2:#E4ECE9; --line:#CEDBD7; --fg:#0C2227; --muted:#51666A;
+    --m1:#D9480F; --m2:#08747F; --m3:#C2255C; --m4:#6741D9; --on-m:#FFFFFF;
+    --good:#0F7A55; --good-bg:#DCF4E8; --bad:#C42B2B; --bad-bg:#FCE3E3; --hot:#E8590C;
+    --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+    --f-body:"DM Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+    --f-mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#081619; --surface:#10252A; --surface2:#173137; --line:#26434B; --fg:#E5F0EE; --muted:#9AB3B4;
+    --m1:#FF8A4C; --m2:#3CC4D2; --m3:#FF6E9C; --m4:#A992FF; --on-m:#07181B;
+    --good:#4CE0A0; --good-bg:#0E3A2B; --bad:#FF8383; --bad-bg:#412020; --hot:#FF8A4C;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      --bg:#081619; --surface:#10252A; --surface2:#173137; --line:#26434B; --fg:#E5F0EE; --muted:#9AB3B4;
+      --m1:#FF8A4C; --m2:#3CC4D2; --m3:#FF6E9C; --m4:#A992FF; --on-m:#07181B;
+      --good:#4CE0A0; --good-bg:#0E3A2B; --bad:#FF8383; --bad-bg:#412020; --hot:#FF8A4C;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+  body{
+    margin:0;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    background:var(--bg);
+    color:var(--fg);
+    font:400 16px/1.5 var(--f-body);
+    padding-top:max(14px,env(safe-area-inset-top,0px));
+    padding-bottom:max(24px,env(safe-area-inset-bottom,0px));
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+  }
+  [hidden]{display:none!important}
+  svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  button{font:inherit}
+  .wrap{max-width:1040px;width:100%;margin:0 auto;flex:1 0 auto}
+  .game{max-width:720px;margin:0 auto}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :focus-visible{outline:3px solid var(--c,var(--m2));outline-offset:2px}
+
+  /* Top navigatiebalk */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:6px 26px}
+  .brand-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:0;color:var(--fg);cursor:pointer;font:800 24px/1 var(--f-display);letter-spacing:-.03em}
+  .brand i{width:12px;height:12px;border-radius:50%;background:var(--m1);display:block;box-shadow:0 0 0 4px rgba(217,72,15,.15)}
+  .level-badge{font:600 12px/1 var(--f-body);padding:6px 11px;border-radius:99px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .streak-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);font:700 14px/1 var(--f-body);color:var(--fg)}
+  .streak-pill.active{border-color:rgba(232,89,12,.45);background:rgba(232,89,12,.08);color:var(--hot)}
+  .streak-pill svg{width:17px;height:17px;color:var(--hot)}
+  .theme-btn{width:42px;height:42px;padding:0;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);display:inline-grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(12,34,39,.04);transition:border-color .15s,transform .12s}
+  .theme-btn:hover{border-color:var(--fg)}
+  .theme-btn:active{transform:scale(.96)}
+  .theme-btn svg{width:18px;height:18px}
+
+  /* Knoppen */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 16px;border-radius:12px;border:1.5px solid transparent;
+    font:700 14px var(--f-body);cursor:pointer;color:var(--fg);background:transparent;transition:transform .12s,background .15s,border-color .15s}
+  .btn svg{width:18px;height:18px}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--c,var(--fg));color:var(--on-m);font-size:15px;padding:10px 20px}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.outline{border-color:var(--line);background:var(--surface);box-shadow:0 1px 2px rgba(12,34,39,.04)}
+  .btn.outline:hover{border-color:var(--fg)}
+  .btn.ghost{color:var(--muted);padding-inline:10px}
+  .btn.ghost:hover{color:var(--fg)}
+
+  /* Uitspraak knop */
+  .spk-word{cursor:pointer;text-decoration:underline dotted var(--line);text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
+  .spk-word:hover{color:var(--m2);text-decoration-color:var(--m2)}
+  .fb .forms{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .spk-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--m2);font:600 13px var(--f-body);cursor:pointer;flex:none;transition:transform .1s,border-color .15s}
+  .spk-pill:hover{border-color:var(--m2)}
+  .spk-pill:active{transform:scale(.96)}
+  .spk-pill svg{width:15px;height:15px}
+
+  /* Hero sectie */
+  .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:center;padding-block:6px 32px}
+  h1{font:800 clamp(36px,6vw,58px)/1.04 var(--f-display);letter-spacing:-.035em;margin:0}
+  h1 .accent{display:block;color:var(--m1)}
+  h2{font:700 22px/1.15 var(--f-display);letter-spacing:-.02em;margin:0}
+  .lead{color:var(--muted);max-width:42ch;text-wrap:pretty;margin:14px 0 0;font-size:17px;line-height:1.5}
+  .hero-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
+  .meta-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font:600 13px/1 var(--f-body);color:var(--muted);box-shadow:0 1px 2px rgba(12,34,39,.03)}
+  .meta-pill.record{border-color:rgba(8,116,127,.35);background:rgba(8,116,127,.06);color:var(--fg)}
+  .meta-pill svg{width:14px;height:14px;color:var(--m2)}
+  .meta-pill b{color:var(--fg);font-weight:700}
+
+  /* Oefenpaneel rechts in de hero (lijstkeuze + voortgang) */
+  .setup-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(12,34,39,.04)}
+  .setup-head{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;background:var(--surface2);border-bottom:1px solid var(--line);font:700 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .setup-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;min-height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s}
+  .setup-grid .chip{width:100%;justify-content:space-between}
+  .setup-grid .chip .chip-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);flex:none;transition:background .15s,border-color .15s}
+  .setup-grid .chip[aria-pressed="true"] .chip-dot{background:var(--m1);border-color:var(--m1)}
+  .weak-row{grid-column:1 / -1;display:flex;gap:8px}
+  .weak-row .chip{flex:1}
+  .chip:hover{border-color:var(--fg)}
+  .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .chip svg{width:14px;height:14px}
+
+  /* Voortgangscirkel binnen het oefenpaneel */
+  .mastery-inline{padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px}
+  .ring-wrap{position:relative;width:62px;height:62px;flex:none;display:grid;place-items:center}
+  .ring-svg{width:62px;height:62px;transform:rotate(-90deg)}
+  .ring-bg{fill:none;stroke:var(--surface2);stroke-width:6}
+  .ring-fg{fill:none;stroke:var(--good);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .45s ease}
+  .ring-pct{position:absolute;font:800 14px/1 var(--f-display);color:var(--fg);font-variant-numeric:tabular-nums}
+  .mastery-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .mastery-title{font:700 14.5px/1.25 var(--f-display);color:var(--fg)}
+  .mastery-sub{font-size:13px;color:var(--muted)}
+  .mflag{display:inline-flex;align-items:center;vertical-align:middle;margin-left:6px;color:var(--good)}
+  .mflag svg{width:15px;height:15px}
+  @media (max-width:440px){.setup-grid{grid-template-columns:1fr}}
+
+  .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .mode{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:0 2px 10px rgba(12,34,39,.03)}
+  .ico{width:46px;height:46px;border-radius:14px;background:var(--c);color:var(--on-m);display:grid;place-items:center}
+  .mode p{margin:0;color:var(--muted)}
+  .eg{font:500 14px/1.5 var(--f-mono);background:var(--surface2);border-radius:12px;padding:10px 12px;color:var(--fg);overflow-wrap:anywhere}
+  .mode .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:6px}
+  .rec{font-size:14px;color:var(--muted)} .rec b{color:var(--fg);font:700 18px var(--f-display)}
+  .tog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);cursor:pointer;user-select:none}
+  .tog input{width:20px;height:20px;accent-color:var(--m1);flex:none;cursor:pointer}
+
+  /* HUD & Voortgangsbalk */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-block:6px 14px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:99px;background:var(--surface);border:1.5px solid var(--line);font:600 13px var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill b{font:700 18px/1 var(--f-display);color:var(--fg)}
+  .pill svg{width:18px;height:18px}
+  .score-pop{position:relative}
+  .pts-float{position:absolute;right:0;top:-22px;font:800 14px/1 var(--f-display);color:var(--good);background:var(--good-bg);padding:3px 8px;border-radius:99px;pointer-events:none;animation:floatUp .85s ease-out forwards}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(6px) scale(.9)}20%{opacity:1;transform:translateY(0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+  .pill.streak.hot{border-color:var(--hot);color:var(--hot)} .pill.streak.hot b{color:var(--hot)}
+  .pill.streak.hot svg{animation:flick .8s ease-in-out infinite alternate}
+  .pill.low{border-color:var(--bad);color:var(--bad)} .pill.low b{color:var(--bad)}
+  .bump{animation:bump .35s}
+  @keyframes bump{40%{transform:scale(1.14)}}
+  @keyframes flick{to{transform:scale(1.18) rotate(-6deg)}}
+  .bar{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--c);transition:width .35s ease}
+  .bar.time i{transition:width .12s linear}
+
+  /* Vraagkaart */
+  .q{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);margin-top:16px}
+  .kicker{font:700 12px var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--c);margin:0 0 16px}
+  .speed-target{display:inline-block;padding:8px 14px;margin:0 0 16px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--c);font:800 clamp(17px,4vw,22px)/1.2 var(--f-display);letter-spacing:-.01em;color:var(--c)}
+  .given{display:flex;flex-wrap:wrap;gap:14px 36px;margin-bottom:24px}
+  .given .nl{font:800 clamp(28px,6vw,40px)/1.1 var(--f-display);letter-spacing:-.02em;display:block;margin-top:4px}
+  .given .mono{font:500 clamp(22px,5vw,30px)/1.2 var(--f-mono);display:block;margin-top:6px}
+  .game.wide{max-width:900px}
+  .fields4{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fields4 .fld{min-width:0}
+  .fix{margin-top:6px;min-height:52px;display:flex;align-items:center;padding:12px 14px;border-radius:12px;background:var(--surface2);font:500 19px/1.3 var(--f-mono);overflow-wrap:anywhere}
+  .fix.nl{font:italic 500 17px/1.3 var(--f-body);color:var(--muted)}
+  @media (max-width:760px){.fields4{grid-template-columns:1fr}}
+  .fld .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .in{flex:1 1 150px;min-width:0;font:500 19px var(--f-mono);padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+  .in:focus{outline:none;border-color:var(--c)}
+  .in.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+  .in.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+  .in:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+  .ans{display:inline-flex;align-items:center;gap:6px;font:600 16px var(--f-mono)}
+  .ans svg{width:18px;height:18px}
+  .ans.ok{color:var(--good)} .ans.bad{color:var(--bad)}
+  .actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+  .fb{margin-top:18px}
+  .fb .why{margin:12px 0 0;color:var(--muted);font-size:15px}
+  .fb .forms{margin:12px 0 0;font:500 15px var(--f-mono);background:var(--surface2);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
+  .fblist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .fblist li{display:flex;gap:10px;align-items:flex-start}
+  .fblist li svg{margin-top:2px;width:20px;height:20px}
+  .fblist li.ok svg{color:var(--good)} .fblist li.bad svg{color:var(--bad)}
+  .note{margin:0;color:var(--bad);font-weight:600}
+  .msg-good{color:var(--good);font-weight:700;margin:0}
+
+  /* Context modus */
+  .sent{font:500 clamp(20px,4.6vw,28px)/1.75 var(--f-body);margin:0}
+  .gap{display:inline-block;flex:none;width:9.5ch;font-size:.82em;padding:2px 8px;margin-inline:4px;border-width:0 0 3px;border-radius:6px 6px 0 0;vertical-align:baseline}
+  mark.ok{background:var(--good-bg);color:var(--good);border-radius:6px;padding:0 8px;font:500 .85em var(--f-mono)}
+  del{color:var(--bad);text-decoration-thickness:2px}
+  .hint{display:block;margin-top:4px;font:500 14px var(--f-mono);color:var(--muted)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .segb{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-align:left;min-width:0}
+  .segb b{font:700 16px var(--f-body)} .segb small{color:var(--muted);font-size:13px}
+  .segb:hover{border-color:var(--fg)}
+  .segb.sel{border-color:var(--c);background:var(--surface2)}
+  .segb.ok{border-color:var(--good);background:var(--good-bg)}
+  .segb.bad{border-color:var(--bad);background:var(--bad-bg)}
+  .tl{margin-top:22px}
+
+  /* Speedrun */
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .opt{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:500 clamp(17px,4.4vw,21px) var(--f-mono);cursor:pointer;text-align:left;min-width:0;overflow-wrap:anywhere}
+  .opt .key{font:700 12px var(--f-body);width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--surface2);color:var(--muted);flex:none}
+  .opt:hover{border-color:var(--c)}
+  .opt.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  @media (hover:none){.opt .key{display:none}}
+  .intro p{color:var(--muted);margin:0 0 12px}
+  .rules{margin:0 0 22px;padding-left:20px;color:var(--muted)}
+
+  /* Resultaat */
+  .score{font:800 clamp(64px,16vw,112px)/1 var(--f-display);letter-spacing:-.04em;margin:6px 0 0;font-variant-numeric:tabular-nums}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:var(--c);color:var(--on-m);font:700 13px var(--f-body);letter-spacing:.04em;text-transform:uppercase}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:22px 0}
+  .stat{background:var(--surface2);border-radius:14px;padding:14px}
+  .stat b{display:block;font:800 28px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+  .missed h3{font:700 16px var(--f-display);margin:26px 0 10px}
+
+  /* Spiekbriefje */
+  .cs-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 14px}
+  .search{flex:1 1 220px;max-width:340px;font:500 16px var(--f-body);padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg)}
+  .search:focus{outline:none;border-color:var(--m2)}
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{background:var(--m1);color:var(--on-m);text-align:left;padding:12px 14px;font:700 13px var(--f-body);letter-spacing:.03em}
+  td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+  tbody tr:nth-child(even){background:var(--surface2)}
+  td.m{font-family:var(--f-mono)}
+  td.nl{font-style:italic;color:var(--muted)}
+  table.hid-ps td.c-ps:not(.rev),table.hid-pp td.c-pp:not(.rev),table.hid-nl td.c-nl:not(.rev){color:transparent;text-shadow:0 0 9px var(--fg);cursor:pointer;user-select:none}
+  .cell-spk{display:none;vertical-align:middle;margin-left:6px;width:30px;height:30px;padding:0;place-items:center;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--m2);text-shadow:none;cursor:pointer}
+  .cell-spk svg{width:15px;height:15px}
+  @media (max-width:600px){.cell-spk{display:none;width:28px;height:28px;margin:4px 0 0}table[class*="hid-"] td .cell-spk{margin-left:0}table.hid-ps td.c-ps:not(.rev) .cell-spk,table.hid-pp td.c-pp:not(.rev) .cell-spk,table.hid-nl td.c-nl:not(.rev) .cell-spk{display:grid}}
+  table.hid-ps td.c-ps:not(.rev) .cell-spk,table.hid-pp td.c-pp:not(.rev) .cell-spk,table.hid-nl td.c-nl:not(.rev) .cell-spk{display:inline-grid}
+  .count{color:var(--muted);font-size:14px;margin:0 0 10px}
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+
+  /* Footer */
+  .site-foot{max-width:1040px;width:100%;margin:40px auto 0;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:12px;color:var(--muted)}
+  .site-foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+  .site-foot a:hover{color:var(--fg)}
+
+  @media (max-width:1000px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;gap:24px}
+  }
+  @media (max-width:600px){.modes{grid-template-columns:1fr}}
+  @media (max-width:600px){
+    .hide-s{display:none}
+    th,td{padding:9px 8px;font-size:14px}
+    .level-badge{display:none}
+  }
+  @media (max-width:360px){.seg,.opts{grid-template-columns:1fr}}
+  .wflag{display:inline-flex;align-items:center;vertical-align:middle;margin-left:8px;color:var(--hot);cursor:help}
+  .wflag.high{color:var(--bad)}
+  .wflag svg{width:17px;height:17px}
+
+  /* Kruiswoordpuzzel */
+  .mini-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mini-seg button{min-height:38px;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font:600 13px var(--f-body);cursor:pointer}
+  .mini-seg button:hover{border-color:var(--fg)}
+  .mini-seg button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--on-m)}
+  .game.puzw{max-width:1000px}
+  .pz-help{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .pz-layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:start}
+  .pz-left{min-width:0;max-width:100%}
+  .pz-cur{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-height:52px;padding:10px 14px;margin:0 0 14px;border-radius:14px;background:var(--surface2);border:1.5px solid var(--c);font:500 15px/1.4 var(--f-body)}
+  .pz-cur b{font-weight:800;color:var(--c);font-family:var(--f-display)}
+  .pz-gridwrap{overflow-x:auto;padding:4px;-webkit-overflow-scrolling:touch}
+  .pz-grid{--cs:clamp(28px,calc((100vw - 72px)/var(--n)),40px);display:grid;gap:2px;width:max-content;grid-template-columns:repeat(var(--n),var(--cs));grid-auto-rows:var(--cs)}
+  .pz-c{position:relative;background:var(--surface);border:2px solid var(--muted);border-radius:6px;cursor:pointer}
+  .pz-n{position:absolute;top:1px;left:3px;font:700 9px/1 var(--f-body);color:var(--muted);pointer-events:none;z-index:1}
+  .pz-i{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:6px 0 0;border:0;border-radius:4px;background:transparent;color:var(--fg);text-align:center;text-transform:uppercase;font:700 clamp(15px,calc(var(--cs) * .55),22px) var(--f-mono);caret-color:transparent;cursor:pointer}
+  .pz-i:focus,.pz-i:focus-visible{outline:none}
+  .pz-c.act{background:var(--surface2);border-color:var(--c)}
+  .pz-c.ok{background:var(--good-bg);border-color:var(--good)}
+  .pz-c.ok .pz-i{color:var(--good)}
+  .pz-c.bad{background:var(--bad-bg);border-color:var(--bad)}
+  .pz-c.bad .pz-i{color:var(--bad)}
+  .pz-c.hint .pz-i{font-style:italic;color:var(--c)}
+  .pz-c.cur{background:var(--c);border-color:var(--c)}
+  .pz-c.cur .pz-i,.pz-c.cur .pz-n{color:var(--on-m)}
+  .pz-clues{display:grid;gap:18px;min-width:0}
+  .pz-clues h3{font:700 14px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .pz-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .pz-clue{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:7px 10px;border-radius:10px;border:1.5px solid transparent;background:transparent;color:var(--fg);cursor:pointer;font:500 14px/1.4 var(--f-body)}
+  .pz-clue b{font:700 13px var(--f-mono);min-width:1.7em;color:var(--c)}
+  .pz-clue:hover{background:var(--surface2)}
+  .pz-clue.act{background:var(--surface2);border-color:var(--c)}
+  .pz-clue.done{color:var(--good)}
+  .pz-clue.done b{color:var(--good)}
+  .pz-tag{font:700 11px/1 var(--f-body);font-style:normal;padding:3px 8px;border-radius:99px;background:var(--c);color:var(--on-m);white-space:nowrap}
+  .pz-sub,.pz-len{color:var(--muted);font-size:13px}
+  .pz-clue.done .pz-sub,.pz-clue.done .pz-len{color:inherit}
+  @media (max-width:860px){.pz-layout{grid-template-columns:minmax(0,1fr)}.pz-clues{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.pz-clues{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    /* Spiekbriefje: kopbalk blijft bovenaan staan tijdens het scrollen */
+  .tblwrap:has(#tbl){overflow:visible}
+  #tbl{border-collapse:separate;border-spacing:0}
+  #tbl th{position:sticky;top:0;z-index:2}
+  #tbl th:first-child{border-top-left-radius:15px}
+  #tbl th:last-child{border-top-right-radius:15px}
+  #tbl tbody tr:last-child td:first-child{border-bottom-left-radius:15px}
+  #tbl tbody tr:last-child td:last-child{border-bottom-right-radius:15px}
+  @media (max-width:600px){
+    #tbl{table-layout:fixed}
+    #tbl th,#tbl td{padding:9px 6px;overflow-wrap:anywhere;hyphens:auto}
+    #tbl th{font-size:12px;letter-spacing:0}
+    #tbl td{font-size:13px}
+    #tbl td.m{hyphens:manual}
+  }
+  @media (max-width:360px){
+    #tbl th,#tbl td{padding-left:4px;padding-right:3px}
+    #tbl td.m{font-size:11px;letter-spacing:-.02em}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+<footer class="site-foot">Foutje gezien of een idee om Verb Gym te verbeteren? Mail naar <a href="mailto:richendrix@ogvo.nl?subject=Feedback%20Verb%20Gym">richendrix@ogvo.nl</a>.</footer>
+<noscript>Zet JavaScript aan om te oefenen.</noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Analytics (GoatCounter) ---------- */
+function track(path,title){
+  if(window.goatcounter&&typeof window.goatcounter.count==='function'){
+    window.goatcounter.count({path:path,title:title,event:true});
+  }
+}
+
+/* ---------- Thema (licht / donker) ---------- */
+const root=document.documentElement;
+let theme=null;
+try{theme=localStorage.getItem('verbgym.theme');}catch(e){}
+if(theme==='light'||theme==='dark')root.setAttribute('data-theme',theme);
+
+function isDark(){
+  const t=root.getAttribute('data-theme');
+  if(t==='dark')return true;
+  if(t==='light')return false;
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function toggleTheme(){
+  const next=isDark()?'light':'dark';
+  root.setAttribute('data-theme',next);
+  try{localStorage.setItem('verbgym.theme',next);}catch(e){}
+  $$('[data-act="theme"]').forEach(function(b){
+    b.innerHTML=isDark()?ICO.sun:ICO.moon;
+    b.setAttribute('aria-label',isDark()?'Schakel naar licht thema':'Schakel naar donker thema');
+    b.title=isDark()?'Licht thema':'Donker thema';
+  });
+}
+
+/* ---------- Data: Lijst 1 & Lijst 2 (82 werkwoorden) ---------- */
+const L1=`to be|was / were|been|zijn
+to bear|bore|borne / born|verdragen
+to become|became|become|worden
+to begin|began|begun|beginnen
+to bet|bet|bet|wedden
+to bite|bit|bitten|bijten
+to break|broke|broken|breken
+to bring|brought|brought|brengen
+to build|built|built|bouwen
+to burn|burnt / burned|burnt / burned|branden
+to buy|bought|bought|kopen
+to catch|caught|caught|vangen
+to choose|chose|chosen|kiezen
+to come|came|come|komen
+to cost|cost|cost|kosten
+to cut|cut|cut|knippen; snijden
+to dig|dug|dug|graven
+to do|did|done|doen
+to draw|drew|drawn|tekenen
+to drink|drank|drunk|drinken
+to drive|drove|driven|rijden
+to eat|ate|eaten|eten
+to fall|fell|fallen|vallen
+to feed|fed|fed|eten geven
+to feel|felt|felt|voelen
+to fight|fought|fought|vechten
+to find|found|found|vinden
+to flee|fled|fled|vluchten
+to fly|flew|flown|vliegen
+to forget|forgot|forgotten|vergeten
+to forgive|forgave|forgiven|vergeven
+to freeze|froze|frozen|(be)vriezen
+to get|got|got / gotten (AmE)|krijgen
+to give|gave|given|geven
+to go|went|gone|gaan
+to grow|grew|grown|groeien
+to have|had|had|hebben
+to hang|hung|hung|hangen
+to hear|heard|heard|horen
+to hide|hid|hidden|verstoppen
+to hit|hit|hit|slaan; raken`;
+
+const L2=`to hold|held|held|(vast)houden
+to hurt|hurt|hurt|pijn doen
+to keep|kept|kept|houden
+to know|knew|known|weten; kennen
+to learn|learnt / learned|learnt / learned|leren
+to leave|left|left|vertrekken; achterlaten
+to lend|lent|lent|(uit)lenen
+to let|let|let|laten; verhuren
+to lie|lay|lain|liggen
+to lose|lost|lost|verliezen
+to make|made|made|maken
+to meet|met|met|ontmoeten
+to pay|paid|paid|betalen
+to put|put|put|plaatsen; zetten
+to read|read|read|lezen
+to ring|rang|rung|bellen
+to ride|rode|ridden|rijden
+to rise|rose|risen|(op)stijgen
+to run|ran|run|rennen
+to say|said|said|zeggen
+to see|saw|seen|zien
+to sell|sold|sold|verkopen
+to send|sent|sent|(ver)sturen
+to set|set|set|instellen
+to shake|shook|shaken|schudden
+to show|showed|shown|laten zien
+to sing|sang|sung|zingen
+to sleep|slept|slept|slapen
+to speak|spoke|spoken|spreken
+to spend|spent|spent|uitgeven
+to stand|stood|stood|staan
+to swim|swam|swum|zwemmen
+to take|took|taken|nemen
+to teach|taught|taught|iemand iets leren
+to tell|told|told|vertellen
+to think|thought|thought|denken
+to wake|woke|woken|ontwaken, wekken
+to throw|threw|thrown|gooien
+to wear|wore|worn|dragen
+to win|won|won|winnen
+to write|wrote|written|schrijven`;
+
+const V=[];
+[[L1,1],[L2,2]].forEach(function(p){
+  p[0].split('\n').forEach(function(r){
+    const c=r.split('|').map(function(s){return s.trim();});
+    V.push({inf:c[0],ps:c[1],pp:c[2],nl:c[3],l:p[1],key:c[0].replace(/^to /,'')});
+  });
+});
+
+/* Contextzinnen per werkwoord */
+const S = {
+  "be": [
+    ["I ____ (to be) late for football practice yesterday because my bike had a flat tyre.", "ps", "was"],
+    ["The concert in Amsterdam ____ (to be) completely sold out within two hours.", "ps", "was"],
+    ["We ____ (to be) in the same gaming lobby until midnight yesterday.", "ps", "were"],
+    ["I have never ____ (to be) to a live festival before.", "pp"],
+    ["She has ____ (to be) captain of our hockey team since September.", "pp"],
+    ["Have you ever ____ (to be) nervous before a big presentation at school?", "pp"]
+  ],
+  "bear": [
+    ["Last week, our team ____ (to bear) the heavy rain during the entire match.", "ps", "bore"],
+    ["He ____ (to bear) the pain in his ankle until the referee blew the final whistle.", "ps", "bore"],
+    ["During the camping trip, we ____ (to bear) the freezing cold without complaining.", "ps", "bore"],
+    ["Fans have ____ (to bear) the high ticket prices for years now.", "pp", "borne"],
+    ["She has ____ (to bear) a lot of stress during exam week lately.", "pp", "borne"],
+    ["Our class has ____ (to bear) the consequences of that prank all month.", "pp", "borne"]
+  ],
+  "become": [
+    ["My older sister ____ (to become) a TikTok creator after her dance video went viral last summer.", "ps"],
+    ["The game ____ (to become) way too difficult when I reached the final level.", "ps"],
+    ["Last year, our local skatepark ____ (to become) the main hangout spot after school.", "ps"],
+    ["Electric bikes have ____ (to become) super popular among students lately.", "pp"],
+    ["He has ____ (to become) much better at editing videos since he got a new laptop.", "pp"],
+    ["Streaming music has ____ (to become) the easiest way to discover new artists.", "pp"]
+  ],
+  "begin": [
+    ["The livestream ____ (to begin) ten minutes ago, so you missed the intro.", "ps"],
+    ["It ____ (to begin) to pour with rain right when we walked out of school yesterday.", "ps"],
+    ["Our basketball match ____ (to begin) at seven o'clock sharp.", "ps"],
+    ["Hurry up, the new season of our favourite series has already ____ (to begin)!", "pp"],
+    ["Have you ____ (to begin) studying for the history test yet?", "pp"],
+    ["The summer holidays have just ____ (to begin), and everyone is packing their bags.", "pp"],
+    ["The film had already ____ (to begin) when we arrived at the cinema.", "pp", "", "had"]
+  ],
+  "bet": [
+    ["Yesterday, I ____ (to bet) my best friend five euros that he couldn't beat my high score.", "ps"],
+    ["She ____ (to bet) all her pocket money on the Champions League final last night.", "ps"],
+    ["Last week, Tom ____ (to bet) that the teacher would forget about the homework.", "ps"],
+    ["I have never ____ (to bet) real money in an online game.", "pp"],
+    ["He has already ____ (to bet) his lunch that Ajax will win tonight.", "pp"],
+    ["Have you ever ____ (to bet) on the outcome of a sports match?", "pp"]
+  ],
+  "bite": [
+    ["A stray dog ____ (to bite) my sneaker while I was skateboarding yesterday.", "ps"],
+    ["Ouch! I accidentally ____ (to bite) my tongue during lunch break ten minutes ago.", "ps"],
+    ["Mosquitoes ____ (to bite) me all night during our summer holiday in Italy.", "ps"],
+    ["I have ____ (to bite) my nails all week because of the upcoming exams.", "pp"],
+    ["Has a spider ever ____ (to bite) you while you were sleeping?", "pp"],
+    ["My little brother has ____ (to bite) off way more than he can chew with this project.", "pp"]
+  ],
+  "break": [
+    ["Yesterday, Liam ____ (to break) his phone screen when he dropped it on the stairs.", "ps"],
+    ["She ____ (to break) the school sprint record during sports day last week.", "ps"],
+    ["My headset ____ (to break) right in the middle of an important ranked match last night.", "ps"],
+    ["Oh no, I have ____ (to break) my charger again!", "pp"],
+    ["Have you ever ____ (to break) a bone while snowboarding or skating?", "pp"],
+    ["That new song has not only topped the charts; it has also ____ (to break) every streaming record on Spotify.", "pp"],
+    ["One of our classroom windows was ____ (to break) at lunchtime yesterday.", "pp", "", "passive"],
+    ["I have a cast on my arm because I ____ (to break) my wrist last week.", "ps", "", "trap"]
+  ],
+  "bring": [
+    ["Maya ____ (to bring) her Bluetooth speaker to the park yesterday afternoon.", "ps"],
+    ["I ____ (to bring) extra snacks for the school trip to Berlin last month.", "ps"],
+    ["He ____ (to bring) his gaming controller to my house last Saturday.", "ps"],
+    ["Have you ____ (to bring) your gym clothes to school today?", "pp"],
+    ["She has just ____ (to bring) a homemade cake for her birthday.", "pp"],
+    ["My cousins have ____ (to bring) souvenirs from Japan for all of us.", "pp"]
+  ],
+  "build": [
+    ["We ____ (to build) an insane underground base in Minecraft last weekend.", "ps"],
+    ["The city ____ (to build) a brand-new indoor skatepark near the station last year.", "ps"],
+    ["My dad and I ____ (to build) a gaming PC from scratch two months ago.", "ps"],
+    ["They have just ____ (to build) a huge stage on the festival grounds.", "pp"],
+    ["She has ____ (to build) a massive following on Instagram over the past year.", "pp"],
+    ["Have you ever ____ (to build) a raft during summer camp?", "pp"],
+    ["Our school was ____ (to build) in 1965.", "pp", "", "passive"]
+  ],
+  "burn": [
+    ["Last night, I ____ (to burn) the popcorn while watching a horror movie.", "ps", "burnt"],
+    ["The sun was so strong yesterday that I ____ (to burn) my shoulders at the beach.", "ps", "burnt"],
+    ["He ____ (to burn) his fingers on the hot pan during cooking class last Tuesday.", "ps", "burnt"],
+    ["You have ____ (to burn) the toast again—the smoke alarm is about to go off!", "pp", "burnt"],
+    ["We have already ____ (to burn) over five hundred calories in PE class today.", "pp", "burnt"],
+    ["Have you ever ____ (to burn) yourself while lighting fireworks on New Year's Eve?", "pp", "burnt"]
+  ],
+  "buy": [
+    ["Yesterday, I ____ (to buy) the new battle pass with my gift card.", "ps"],
+    ["She ____ (to buy) vintage sneakers at a thrift shop in London last weekend.", "ps"],
+    ["We ____ (to buy) front-row tickets for the Billie Eilish concert as soon as they went on sale.", "ps"],
+    ["Have you ____ (to buy) the new biology textbook yet?", "pp"],
+    ["I have just ____ (to buy) a new case for my wireless earbuds.", "pp"],
+    ["My brother has already ____ (to buy) three hoodies this month.", "pp"],
+    ["All the tickets were ____ (to buy) within five minutes.", "pp", "", "passive"],
+    ["Do you like the shoes I have on? I ____ (to buy) them last Saturday.", "ps", "", "trap"]
+  ],
+  "catch": [
+    ["Our goalkeeper ____ (to catch) the penalty in the last minute of the match yesterday.", "ps"],
+    ["I ____ (to catch) the early bus at 7:30 so I wouldn't be late for the exam.", "ps"],
+    ["My parents ____ (to catch) me gaming under my blanket at two in the morning last night.", "ps"],
+    ["Ugh, I think I have ____ (to catch) a cold from sitting in the rain yesterday.", "pp"],
+    ["Have you ____ (to catch) all the rare Pokémon in the new update yet?", "pp"],
+    ["She has never ____ (to catch) a fish, even though she goes camping every year.", "pp"],
+    ["The shoplifter was ____ (to catch) by a security guard.", "pp", "", "passive"],
+    ["I have a terrible cold. I think I ____ (to catch) it at the party last weekend.", "ps", "", "trap"]
+  ],
+  "choose": [
+    ["Last week, our class ____ (to choose) Paris as the destination for our school trip.", "ps"],
+    ["I ____ (to choose) the wrong character in the tournament yesterday and lost immediately.", "ps"],
+    ["She ____ (to choose) a neon green bike at the shop last Saturday.", "ps"],
+    ["Have you ____ (to choose) which subjects you want to drop next year yet?", "pp"],
+    ["The coach has finally analysed all training sessions and ____ (to choose) the starting lineup.", "pp"],
+    ["I have ____ (to choose) the coolest username for my new Discord account.", "pp"],
+    ["Noah was ____ (to choose) as team captain by his classmates.", "pp", "", "passive"]
+  ],
+  "come": [
+    ["My best friend ____ (to come) over to watch Netflix after school yesterday.", "ps"],
+    ["The package with my new hoodie finally ____ (to come) in the post this morning.", "ps"],
+    ["Over two hundred students ____ (to come) to the school party on Friday evening.", "ps"],
+    ["Has the substitute teacher ____ (to come) into the classroom yet?", "pp"],
+    ["Look, the new update for Fortnite has just ____ (to come) out!", "pp"],
+    ["We have ____ (to come) a long way since the start of the season.", "pp"],
+    ["We have a new girl in our class. She ____ (to come) to our school two weeks ago.", "ps", "", "trap"]
+  ],
+  "cost": [
+    ["Those concert tickets ____ (to cost) way too much money last year.", "ps"],
+    ["Repairing my cracked iPhone screen ____ (to cost) eighty euros yesterday.", "ps"],
+    ["Our weekend trip to Disneyland ____ (to cost) less than we expected.", "ps"],
+    ["That stupid mistake in the final round has ____ (to cost) us the championship!", "pp"],
+    ["This gaming setup has ____ (to cost) me all my savings from my part-time job.", "pp"],
+    ["How much has your new electric scooter ____ (to cost) altogether?", "pp"]
+  ],
+  "cut": [
+    ["Yesterday, the barber ____ (to cut) my hair way shorter than I asked for.", "ps"],
+    ["I ____ (to cut) my thumb while opening a cardboard box an hour ago.", "ps"],
+    ["The editor ____ (to cut) ten minutes from the YouTube vlog before uploading it last night.", "ps"],
+    ["Have you ____ (to cut) the pizza into eight slices yet?", "pp"],
+    ["She has ____ (to cut) her screen time in half since last month.", "pp"],
+    ["Someone has ____ (to cut) the wire of the school's Wi-Fi router!", "pp"]
+  ],
+  "dig": [
+    ["We ____ (to dig) a giant sandcastle moat at the beach in Zandvoort last summer.", "ps"],
+    ["My dog ____ (to dig) a huge hole right in the middle of our lawn yesterday.", "ps"],
+    ["In Minecraft, I ____ (to dig) straight down and fell into lava ten minutes ago.", "ps"],
+    ["Workers have ____ (to dig) up the entire bike path in front of our school.", "pp"],
+    ["Have you ever ____ (to dig) for fossils on the coast?", "pp"],
+    ["I have finally ____ (to dig) out my winter jacket from the back of the closet.", "pp"]
+  ],
+  "do": [
+    ["I ____ (to do) all my English exercises right after dinner yesterday.", "ps"],
+    ["We ____ (to do) a hilarious dance challenge for TikTok last weekend.", "ps"],
+    ["She ____ (to do) really well on her maths exam earlier this week.", "ps"],
+    ["Have you ____ (to do) the dishes yet, or is it still my turn?", "pp"],
+    ["He has already ____ (to do) his part of the group presentation.", "pp"],
+    ["What have you ____ (to do) to your hair? It looks awesome!", "pp"],
+    ["I couldn't hand in my homework because I hadn't ____ (to do) it.", "pp", "", "had"],
+    ["I have free time tonight because I ____ (to do) all my homework yesterday.", "ps", "", "trap"]
+  ],
+  "draw": [
+    ["Yesterday, she ____ (to draw) an amazing anime character in her sketchbook.", "ps"],
+    ["Our football team ____ (to draw) 2-2 against the league leaders last Saturday.", "ps"],
+    ["He ____ (to draw) a map on a napkin so we could find the secret skate spot.", "ps"],
+    ["I have ____ (to draw) digital portraits on my iPad since I was thirteen.", "pp"],
+    ["Have you ____ (to draw) the diagrams for our geography project yet?", "pp"],
+    ["That street artist has ____ (to draw) a huge mural on the wall of the youth centre.", "pp"]
+  ],
+  "drink": [
+    ["I ____ (to drink) two cans of energy drink before the esports tournament yesterday.", "ps"],
+    ["We ____ (to drink) mango bubble tea in the city centre right after school ended.", "ps"],
+    ["She ____ (to drink) an entire bottle of water right after finishing the 5K run.", "ps"],
+    ["Have you ever ____ (to drink) real matcha latte?", "pp"],
+    ["Someone has ____ (to drink) my iced coffee that I left in the fridge!", "pp"],
+    ["I have already ____ (to drink) three litres of water today because it's so hot.", "pp"],
+    ["I was still thirsty although I had ____ (to drink) two glasses of water.", "pp", "", "had"]
+  ],
+  "drive": [
+    ["My older brother ____ (to drive) us to McDonald's after the cinema last night.", "ps"],
+    ["Our dad ____ (to drive) all the way from Utrecht to Paris in six hours last summer.", "ps"],
+    ["She ____ (to drive) a go-kart for the first time at her birthday party yesterday.", "ps"],
+    ["I have never ____ (to drive) a real car, only in racing simulators.", "pp"],
+    ["Has your sister ____ (to drive) on the motorway by herself yet?", "pp"],
+    ["We have ____ (to drive) past that exit three times because the GPS is broken.", "pp"],
+    ["My aunt, who lives in London, has never in her life ____ (to drive) a car.", "pp", "", "far"]
+  ],
+  "eat": [
+    ["We ____ (to eat) sushi with the whole squad after our last exam yesterday.", "ps"],
+    ["I ____ (to eat) way too much popcorn while we were watching the movie.", "ps"],
+    ["He ____ (to eat) his lunch in five minutes so he could play football on the court.", "ps"],
+    ["Have you ever ____ (to eat) spicy Korean ramen?", "pp"],
+    ["No thanks, I have already ____ (to eat) dinner at home.", "pp"],
+    ["Who has ____ (to eat) the last slice of pepperoni pizza?", "pp"],
+    ["When I got home, all the pizza had been ____ (to eat).", "pp", "", "passive"],
+    ["Have any of your classmates ever ____ (to eat) insects?", "pp", "", "far"],
+    ["You can have my sandwich. I ____ (to eat) a big lunch an hour ago.", "ps", "", "trap"]
+  ],
+  "fall": [
+    ["Yesterday, I ____ (to fall) off my skateboard in front of the whole school.", "ps"],
+    ["The battery percentage on my phone ____ (to fall) to 1% during the train ride home.", "ps"],
+    ["She ____ (to fall) asleep while watching a boring documentary last night.", "ps"],
+    ["Look outside, a thick layer of snow has ____ (to fall) overnight!", "pp"],
+    ["Have you ever ____ (to fall) in love with a song the very first time you heard it?", "pp"],
+    ["Our team has ____ (to fall) behind by two goals, so we need to attack now.", "pp"],
+    ["The streets were white because a lot of snow had ____ (to fall) during the night.", "pp", "", "had"]
+  ],
+  "feed": [
+    ["I ____ (to feed) my cat before leaving for school at eight o'clock this morning.", "ps"],
+    ["We ____ (to feed) the ducks by the canal after practice yesterday.", "ps"],
+    ["She ____ (to feed) her virtual pet in the game every day last week.", "ps"],
+    ["Have you ____ (to feed) the dog yet, or should I do it now?", "pp"],
+    ["My grandma has already ____ (to feed) us twice since we arrived an hour ago!", "pp"],
+    ["I have ____ (to feed) the hamsters, so we can leave for the mall now.", "pp"]
+  ],
+  "feel": [
+    ["I ____ (to feel) super nervous before stepping onto the stage yesterday.", "ps"],
+    ["After winning the tournament, our whole team ____ (to feel) unstoppable last weekend.", "ps"],
+    ["She ____ (to feel) dizzy after riding the biggest rollercoaster three times in a row.", "ps"],
+    ["Have you ever ____ (to feel) like everyone in the room was staring at you?", "pp"],
+    ["I have ____ (to feel) much more energetic since I started going to the gym.", "pp"],
+    ["He hasn't ____ (to feel) well all week, so he stayed home from school today.", "pp"]
+  ],
+  "fight": [
+    ["The two players ____ (to fight) over the ball and both got a red card yesterday.", "ps"],
+    ["My sister and I ____ (to fight) about who got to use the PlayStation last night.", "ps"],
+    ["We ____ (to fight) off three waves of zombies before our base collapsed yesterday.", "ps"],
+    ["Our team has ____ (to fight) hard all season to reach the finals.", "pp"],
+    ["Have you and your best friend ever ____ (to fight) over something silly?", "pp"],
+    ["She has ____ (to fight) her way back from a serious knee injury this year.", "pp"]
+  ],
+  "find": [
+    ["Yesterday, I ____ (to find) my missing AirPod underneath my bed.", "ps"],
+    ["We ____ (to find) a hidden shortcut on the racing track last night.", "ps"],
+    ["She ____ (to find) a twenty-euro note in her old winter coat this morning.", "ps"],
+    ["Have you ____ (to find) a good outfit for the school gala yet?", "pp"],
+    ["I have finally ____ (to find) the name of that song from the TikTok video!", "pp"],
+    ["Scientists have used a new space telescope and ____ (to find) a planet outside our solar system.", "pp"],
+    ["My lost phone was ____ (to find) in the school canteen.", "pp", "", "passive"],
+    ["I have my keys again because my dad ____ (to find) them in the car last night.", "ps", "", "trap"]
+  ],
+  "flee": [
+    ["The characters in the horror game ____ (to flee) into the dark forest ten minutes ago.", "ps"],
+    ["When the fire alarm rang yesterday, all students ____ (to flee) the building within two minutes.", "ps"],
+    ["The stray cat ____ (to flee) across the street as soon as the thunder started last night.", "ps"],
+    ["Thousands of festivalgoers have ____ (to flee) the campsite because of the heavy flooding.", "pp"],
+    ["The villain in the movie has ____ (to flee) to another country.", "pp"],
+    ["Most of the tourists have already ____ (to flee) the beach due to the storm warning.", "pp"]
+  ],
+  "fly": [
+    ["Last summer, we ____ (to fly) to Barcelona for a week of sun and beach.", "ps"],
+    ["My drone ____ (to fly) straight into a tree branch during our vlog shoot yesterday.", "ps"],
+    ["Time really ____ (to fly) during the summer holidays last year!", "ps"],
+    ["I have never ____ (to fly) on an aeroplane before, so I'm really excited.", "pp"],
+    ["Have you ever ____ (to fly) a kite when the wind was super strong?", "pp"],
+    ["My older brother has ____ (to fly) to New York for a student exchange programme.", "pp"],
+    ["Before last summer, I had never ____ (to fly) in a plane.", "pp", "", "had"]
+  ],
+  "forget": [
+    ["Oh no, I ____ (to forget) to press 'save' on my essay before closing my laptop last night!", "ps"],
+    ["She ____ (to forget) her locker code on the first day of school yesterday.", "ps"],
+    ["We ____ (to forget) to bring sunscreen to the outdoor pool last Saturday.", "ps"],
+    ["I have completely ____ (to forget) the password to my old Snapchat account.", "pp"],
+    ["Have you ____ (to forget) that we have a French quiz tomorrow morning?", "pp"],
+    ["He has never ____ (to forget) his best friend's birthday.", "pp"],
+    ["That old song is now completely ____ (to forget).", "pp", "", "passive"],
+    ["We have to share my book because Sam ____ (to forget) his this morning.", "ps", "", "trap"]
+  ],
+  "forgive": [
+    ["I ____ (to forgive) him yesterday after he apologised for spoiling the ending of the movie.", "ps"],
+    ["She ____ (to forgive) her teammate for missing the easy goal last weekend.", "ps"],
+    ["My mum ____ (to forgive) me when I accidentally broke her favourite mug last week.", "ps"],
+    ["Have you ____ (to forgive) your brother for deleting your save file yet?", "pp"],
+    ["We have already ____ (to forgive) each other and moved on.", "pp"],
+    ["I don't think she has ____ (to forgive) him for reading her private messages.", "pp"]
+  ],
+  "freeze": [
+    ["My laptop screen suddenly ____ (to freeze) right when I was about to submit my test yesterday.", "ps"],
+    ["The canal behind our house ____ (to freeze) completely solid last winter.", "ps"],
+    ["I ____ (to freeze) when the teacher suddenly called my name in class this morning.", "ps"],
+    ["Look, the game has ____ (to freeze) again—we need to restart the console!", "pp"],
+    ["The water in my bottle has ____ (to freeze) because I left it in the freezer too long.", "pp"],
+    ["Have your fingers ever ____ (to freeze) while biking to school in January?", "pp"]
+  ],
+  "get": [
+    ["I ____ (to get) a 9.2 for my English speaking test yesterday!", "ps"],
+    ["She ____ (to get) two thousand likes on her new reel within an hour last night.", "ps"],
+    ["We ____ (to get) stuck in a massive traffic jam on the way to the theme park last Sunday.", "ps"],
+    ["Have you ____ (to get) the link for tonight's group call yet?", "pp", "got"],
+    ["I have just ____ (to get) a notification that my order has been shipped.", "pp", "got"],
+    ["He has ____ (to get) so much faster at solving the Rubik's Cube lately.", "pp", "got"],
+    ["I have to charge the new phone that I ____ (to get) yesterday.", "ps", "", "trap"]
+  ],
+  "give": [
+    ["My parents ____ (to give) me wireless headphones for my sixteenth birthday last week.", "ps"],
+    ["The referee ____ (to give) us a free kick right outside the penalty box yesterday.", "ps"],
+    ["She ____ (to give) an inspiring presentation about climate change in class last Monday.", "ps"],
+    ["Have you ____ (to give) your old PlayStation to your little cousin yet?", "pp"],
+    ["The teacher has just ____ (to give) us extra time to finish the project.", "pp"],
+    ["I have never ____ (to give) up during a difficult match.", "pp"],
+    ["Every new student is ____ (to give) a locker on the first day.", "pp", "", "passive"],
+    ["I have a new watch. My grandparents ____ (to give) it to me on my last birthday.", "ps", "", "trap"]
+  ],
+  "go": [
+    ["We ____ (to go) bowling with the whole class after exams last Friday.", "ps"],
+    ["I ____ (to go) to bed at eleven o'clock because I was exhausted from training.", "ps"],
+    ["She ____ (to go) shopping in Rotterdam with her friends yesterday afternoon.", "ps"],
+    ["Where has everyone ____ (to go)? The discord channel is completely empty!", "pp"],
+    ["Have you ever ____ (to go) snowboarding in the Alps?", "pp"],
+    ["My parents have just ____ (to go) out for dinner, so we have the house to ourselves.", "pp"],
+    ["By the time I got to the party, my friends had already ____ (to go) home.", "pp", "", "had"]
+  ],
+  "grow": [
+    ["My little brother ____ (to grow) five centimetres over the summer holidays last year.", "ps"],
+    ["Our YouTube channel ____ (to grow) from a hundred to ten thousand subscribers in one month!", "ps"],
+    ["We ____ (to grow) tomatoes and strawberries on our balcony last spring.", "ps"],
+    ["You have ____ (to grow) so tall since the last time I saw you!", "pp"],
+    ["Esports has ____ (to grow) into a billion-dollar industry over the past decade.", "pp"],
+    ["Have you ever ____ (to grow) your own plants in your bedroom?", "pp"],
+    ["I hardly recognised my cousin because he had ____ (to grow) so much.", "pp", "", "had"]
+  ],
+  "have": [
+    ["We ____ (to have) an epic LAN party in my basement last weekend.", "ps"],
+    ["I ____ (to have) three hours of maths yesterday, and my brain was fried.", "ps"],
+    ["She ____ (to have) a flat tyre on her way to school this morning.", "ps"],
+    ["Have you ____ (to have) enough time to check your answers?", "pp"],
+    ["I have ____ (to have) this skateboard for two years and it still rides great.", "pp"],
+    ["We have just ____ (to have) the best school trip ever!", "pp"]
+  ],
+  "hang": [
+    ["Yesterday, I ____ (to hang) LED strip lights all around my gaming desk.", "ps"],
+    ["We ____ (to hang) out at the mall until the shops closed last Saturday.", "ps"],
+    ["She ____ (to hang) her wet jacket over the radiator after biking through the rain this morning.", "ps"],
+    ["Have you ____ (to hang) up your new band posters in your room yet?", "pp"],
+    ["We have ____ (to hang) out at that skatepark almost every afternoon this summer.", "pp"],
+    ["Someone has ____ (to hang) a funny meme on the classroom door.", "pp"]
+  ],
+  "hear": [
+    ["I ____ (to hear) a weird noise downstairs when I was gaming at midnight last night.", "ps"],
+    ["We ____ (to hear) the new Sabrina Carpenter single on the radio this morning.", "ps"],
+    ["Sorry, I didn't catch that because I ____ (to hear) only half of what you said.", "ps"],
+    ["Have you ____ (to hear) the latest rumour about who is performing at Pinkpop?", "pp"],
+    ["I have never ____ (to hear) a guitar solo as fast as that one!", "pp"],
+    ["She hasn't ____ (to hear) back from her summer job application yet.", "pp"],
+    ["Do you have a minute? I ____ (to hear) some great news this morning.", "ps", "", "trap"]
+  ],
+  "hide": [
+    ["My little sister ____ (to hide) my controller before leaving for school yesterday.", "ps"],
+    ["We ____ (to hide) behind a wall in the game until the enemy squad walked past ten minutes ago.", "ps"],
+    ["He ____ (to hide) his phone under his textbook when the teacher walked by last lesson.", "ps"],
+    ["Where have you ____ (to hide) the snacks for movie night?", "pp"],
+    ["I have ____ (to hide) my diary in a secret drawer so my brother can't read it.", "pp"],
+    ["Have you ever ____ (to hide) from someone in a game of hide-and-seek for over an hour?", "pp"],
+    ["The birthday present was ____ (to hide) under the stairs.", "pp", "", "passive"]
+  ],
+  "hit": [
+    ["She ____ (to hit) a three-pointer right at the buzzer to win the game yesterday!", "ps"],
+    ["I accidentally ____ (to hit) 'reply all' on an email to the entire school last week.", "ps"],
+    ["The new album ____ (to hit) number one on the charts within twenty-four hours last Friday.", "ps"],
+    ["Our school vlog has just ____ (to hit) fifty thousand views on YouTube!", "pp"],
+    ["Have you ever ____ (to hit) a bullseye in darts?", "pp"],
+    ["Oh no, I think I have ____ (to hit) the wrong button and deleted my layer!", "pp"]
+  ],
+  "hold": [
+    ["I ____ (to hold) my breath during the entire final penalty shootout last night.", "ps"],
+    ["She ____ (to hold) the door open for me while I was carrying heavy boxes yesterday.", "ps"],
+    ["Our school ____ (to hold) an annual charity run in the park last month.", "ps"],
+    ["He has ____ (to hold) the high score on that arcade machine since October.", "pp"],
+    ["Have you ever ____ (to hold) a real snake at the zoo?", "pp"],
+    ["They have ____ (to hold) three training sessions this week to prepare for the tournament.", "pp"],
+    ["The school party is ____ (to hold) in the gym every year.", "pp", "", "passive"]
+  ],
+  "hurt": [
+    ["I ____ (to hurt) my wrist when I fell off my BMX bike yesterday.", "ps"],
+    ["Those harsh comments under her photo really ____ (to hurt) her feelings last night.", "ps"],
+    ["My legs ____ (to hurt) so much after leg day at the gym last Tuesday.", "ps"],
+    ["Our star striker has ____ (to hurt) his hamstring and can't play this weekend.", "pp"],
+    ["Have you ever ____ (to hurt) yourself while trying a new trick on a trampoline?", "pp"],
+    ["My ears have ____ (to hurt) ever since we stood right next to the speakers at the concert.", "pp"],
+    ["Luckily, nobody was ____ (to hurt) in the accident.", "pp", "", "passive"],
+    ["Tim doesn't have to do PE today because he ____ (to hurt) his knee yesterday.", "ps", "", "trap"]
+  ],
+  "keep": [
+    ["She ____ (to keep) her promise and helped me study for the chemistry test yesterday.", "ps"],
+    ["I ____ (to keep) the concert wristband on my arm for three months last summer.", "ps"],
+    ["Our goalkeeper ____ (to keep) a clean sheet for four matches in a row last month.", "ps"],
+    ["Have you ____ (to keep) all the screenshots from our old group chat?", "pp"],
+    ["I have ____ (to keep) a daily streak on Duolingo for over two hundred days now.", "pp"],
+    ["He has ____ (to keep) his room super tidy since his parents got him a new desk.", "pp"]
+  ],
+  "know": [
+    ["I ____ (to know) all the lyrics to that song by heart when I was twelve.", "ps"],
+    ["She ____ (to know) the answer immediately and raised her hand first yesterday.", "ps"],
+    ["We ____ (to know) right away that the prank video was staged the moment we saw it.", "ps"],
+    ["Liam and I have ____ (to know) each other since kindergarten.", "pp"],
+    ["Have you ____ (to know) about the surprise test all week without telling me?", "pp"],
+    ["I have never ____ (to know) anyone who can type as fast as you!", "pp"],
+    ["I have, to be honest, never really ____ (to know) what his job is.", "pp", "", "far"]
+  ],
+  "learn": [
+    ["Yesterday, I ____ (to learn) how to do a kickflip on my skateboard.", "ps", "learnt"],
+    ["We ____ (to learn) all about World War II in history class last semester.", "ps", "learnt"],
+    ["She ____ (to learn) to play the ukulele by watching YouTube tutorials last summer.", "ps", "learnt"],
+    ["Have you ____ (to learn) all eighty-two irregular verbs for tomorrow's test yet?", "pp", "learnt"],
+    ["I have ____ (to learn) so many useful shortcuts in Photoshop this month.", "pp", "learnt"],
+    ["He has finally ____ (to learn) not to leave his homework until Sunday evening.", "pp", "learnt"]
+  ],
+  "leave": [
+    ["The last train to Eindhoven ____ (to leave) five minutes ago, so we have to take the bus.", "ps"],
+    ["I ____ (to leave) my gym bag in the locker room after PE yesterday.", "ps"],
+    ["She ____ (to leave) the group chat without saying a word last night.", "ps"],
+    ["Oh no, I think I have ____ (to leave) my house keys on the kitchen table!", "pp"],
+    ["Has the delivery driver ____ (to leave) the package with the neighbours?", "pp"],
+    ["Half of the audience has stood up and ____ (to leave) because the movie is so boring.", "pp"],
+    ["When we got to the station, the train had already ____ (to leave).", "pp", "", "had"],
+    ["I have to go back to school because I ____ (to leave) my bag there an hour ago.", "ps", "", "trap"]
+  ],
+  "lend": [
+    ["Yesterday, I ____ (to lend) my portable power bank to Noah because his phone was dying.", "ps"],
+    ["She ____ (to lend) me her favourite hoodie for the school trip last week.", "ps"],
+    ["My dad ____ (to lend) me twenty euros so I could buy a ticket for the fair last Saturday.", "ps"],
+    ["Have you ____ (to lend) your notes to anyone from class yet?", "pp"],
+    ["I have already ____ (to lend) him five pens this week and he never gives them back!", "pp"],
+    ["The library has ____ (to lend) me this manga volume until the end of the month.", "pp"]
+  ],
+  "let": [
+    ["Our teacher ____ (to let) us listen to music with earbuds while working independently yesterday.", "ps"],
+    ["My parents ____ (to let) me stay up until midnight to watch the gaming awards last Friday.", "ps"],
+    ["The security guard ____ (to let) us into the VIP area after seeing our passes last night.", "ps"],
+    ["I can't believe you have ____ (to let) your phone battery die again!", "pp"],
+    ["Have your parents ____ (to let) you go to festivals on your own yet?", "pp"],
+    ["Our coach has ____ (to let) the younger players join the first team this season.", "pp"]
+  ],
+  "lie": [
+    ["Yesterday afternoon, I ____ (to lie) on the sofa for two hours scrolling through TikTok.", "ps"],
+    ["We ____ (to lie) on the grass and watched the clouds after our last exam last week.", "ps"],
+    ["My dog ____ (to lie) right on top of my homework while I was getting a drink ten minutes ago.", "ps"],
+    ["That dirty towel has ____ (to lie) on the bathroom floor for three days!", "pp"],
+    ["Have you ever ____ (to lie) on a beach under the stars at night?", "pp"],
+    ["My skateboard has ____ (to lie) unused in the garage all winter.", "pp"]
+  ],
+  "lose": [
+    ["We ____ (to lose) the final match by just one point in overtime last Saturday.", "ps"],
+    ["I ____ (to lose) my twenty-day Snapchat streak because I had no Wi-Fi yesterday.", "ps"],
+    ["She ____ (to lose) her bus pass on the way home from training last Tuesday.", "ps"],
+    ["Ugh, I have ____ (to lose) my wireless charging case again!", "pp"],
+    ["Have you ever ____ (to lose) an entire essay because your computer crashed?", "pp"],
+    ["Our team hasn't ____ (to lose) a single home game this entire season.", "pp"],
+    ["He couldn't get in because he had ____ (to lose) his ticket.", "pp", "", "had"],
+    ["I have to get a new bus card because I ____ (to lose) mine yesterday.", "ps", "", "trap"]
+  ],
+  "make": [
+    ["We ____ (to make) homemade burgers after football practice ended.", "ps"],
+    ["She ____ (to make) a hilarious compilation video of our class trip yesterday.", "ps"],
+    ["I ____ (to make) a careless spelling mistake in the final question of the test this morning.", "ps"],
+    ["Have you ____ (to make) plans for the autumn break yet?", "pp"],
+    ["He has already ____ (to make) fifty euros selling his old Pokémon cards online.", "pp"],
+    ["I have just ____ (to make) a fresh playlist for our road trip.", "pp"],
+    ["These sneakers are ____ (to make) in Vietnam.", "pp", "", "passive"],
+    ["Has anyone in your family ever ____ (to make) sushi at home?", "pp", "", "far"],
+    ["Have a piece of this cake! My sister ____ (to make) it this morning.", "ps", "", "trap"]
+  ],
+  "meet": [
+    ["I ____ (to meet) my friends at the cinema half an hour before the movie started last night.", "ps"],
+    ["We ____ (to meet) a famous YouTuber at Gamescom in Cologne last August.", "ps"],
+    ["She ____ (to meet) her new teammates at the first training session yesterday.", "ps"],
+    ["Have you ever ____ (to meet) someone you only knew from online gaming in real life?", "pp"],
+    ["I have never ____ (to meet) anyone as funny as your older cousin.", "pp"],
+    ["We have ____ (to meet) at the same coffee shop every Friday after school this year.", "pp"],
+    ["I recognised her because we had ____ (to meet) before.", "pp", "", "had"]
+  ],
+  "pay": [
+    ["I ____ (to pay) for everyone's fries with a Tikkie yesterday afternoon.", "ps"],
+    ["She ____ (to pay) forty euros for a limited-edition tour T-shirt last night.", "ps"],
+    ["We ____ (to pay) extra for fast shipping so the package would arrive before Friday.", "ps"],
+    ["Have you ____ (to pay) me back for the cinema tickets yet?", "pp"],
+    ["I have already ____ (to pay) my monthly gym membership.", "pp"],
+    ["He has ____ (to pay) a lot of attention in class lately and his grades show it.", "pp"],
+    ["My brother is ____ (to pay) by the hour for his weekend job.", "pp", "", "passive"]
+  ],
+  "put": [
+    ["I ____ (to put) my phone on silent mode before the exam started this morning.", "ps"],
+    ["She ____ (to put) a funny sticker on the back of her laptop yesterday.", "ps"],
+    ["We ____ (to put) our tents up right next to the lake at the festival last summer.", "ps"],
+    ["Where have you ____ (to put) the remote control? I can't find it anywhere.", "pp"],
+    ["I have just ____ (to put) the pizza in the oven—it'll be ready in ten minutes.", "pp"],
+    ["He has ____ (to put) so much effort into building his portfolio website.", "pp"]
+  ],
+  "read": [
+    ["I ____ (to read) the entire book in one weekend because the plot twist was crazy.", "ps"],
+    ["She ____ (to read) my text message ten minutes ago, but she still hasn't replied.", "ps"],
+    ["We ____ (to read) Romeo and Juliet in English class last year.", "ps"],
+    ["Have you ____ (to read) the comments under that viral post yet?", "pp"],
+    ["I have already ____ (to read) all seven Harry Potter books twice.", "pp"],
+    ["He hasn't ____ (to read) the instructions properly, so the IKEA desk is backwards.", "pp"],
+    ["She has, as far as I know, never ____ (to read) a whole book in English.", "pp", "", "far"]
+  ],
+  "ring": [
+    ["My phone ____ (to ring) right in the middle of the silent reading hour yesterday!", "ps"],
+    ["The school bell ____ (to ring) five minutes early last Friday.", "ps"],
+    ["Someone ____ (to ring) our doorbell and ran away last night.", "ps"],
+    ["There goes the bell—it has just ____ (to ring), so let's pack our bags.", "pp"],
+    ["Your alarm has ____ (to ring) four times already; wake up or you'll miss the bus!", "pp"],
+    ["Has your mum ____ (to ring) to ask what time you're coming home?", "pp"]
+  ],
+  "ride": [
+    ["We ____ (to ride) our bikes through the pouring rain to get to school this morning.", "ps"],
+    ["She ____ (to ride) the new wooden rollercoaster at Efteling three times yesterday.", "ps"],
+    ["I ____ (to ride) a horse on the beach during our holiday in Zeeland last summer.", "ps"],
+    ["Have you ever ____ (to ride) an electric fatbike?", "pp"],
+    ["I have ____ (to ride) this exact route to school every day for four years.", "pp"],
+    ["He has never ____ (to ride) a motorcycle, though he really wants to.", "pp"],
+    ["Until our holiday in Spain, I had never ____ (to ride) a horse.", "pp", "", "had"]
+  ],
+  "rise": [
+    ["The sun ____ (to rise) at five in the morning when we were camping on Texel last June.", "ps"],
+    ["Ticket prices for major concerts ____ (to rise) dramatically last year.", "ps"],
+    ["The crowd ____ (to rise) to their feet when the band played their biggest hit last night.", "ps"],
+    ["The temperature has ____ (to rise) to thirty degrees today—let's go to the pool!", "pp"],
+    ["Her follower count has ____ (to rise) by ten thousand since yesterday.", "pp"],
+    ["Sea levels have ____ (to rise) faster in recent years than ever before.", "pp"]
+  ],
+  "run": [
+    ["I ____ (to run) all the way from the bus stop to school so I wouldn't get a late slip this morning.", "ps"],
+    ["She ____ (to run) her personal best in the 100-metre sprint last Saturday.", "ps"],
+    ["My phone ____ (to run) out of storage while I was filming the concert last night.", "ps"],
+    ["Oh no, my laptop has ____ (to run) out of battery and I forgot my charger!", "pp"],
+    ["Have you ever ____ (to run) a five-kilometre charity race?", "pp"],
+    ["We have ____ (to run) out of milk, so I have to eat my cereal dry.", "pp"]
+  ],
+  "say": [
+    ["The coach ____ (to say) we played our best match of the season yesterday.", "ps"],
+    ["I ____ (to say) goodbye to my friends at the station and caught my train an hour ago.", "ps"],
+    ["Last night, she ____ (to say) that the new Marvel movie was way better than the trailer.", "ps"],
+    ["Have you ____ (to say) thank you to your aunt for the birthday gift yet?", "pp"],
+    ["I have already ____ (to say) sorry three times—what else do you want me to do?", "pp"],
+    ["Nobody has ____ (to say) a word since the teacher handed back the test results.", "pp"]
+  ],
+  "see": [
+    ["We ____ (to see) the new Spider-Man movie in IMAX last Saturday night.", "ps"],
+    ["I ____ (to see) your brother at the skatepark after school yesterday.", "ps"],
+    ["She ____ (to see) a shooting star during our camping trip in France.", "ps"],
+    ["Have you ____ (to see) the latest episode of Stranger Things yet?", "pp"],
+    ["I have never ____ (to see) a goal as insane as that bicycle kick!", "pp"],
+    ["We have already ____ (to see) that meme a hundred times on Instagram.", "pp"],
+    ["The thief was ____ (to see) on the security camera.", "pp", "", "passive"],
+    ["Have you and your friends ever ____ (to see) a match in a big stadium?", "pp", "", "far"],
+    ["We don't have to watch that film again. We ____ (to see) it last weekend.", "ps", "", "trap"]
+  ],
+  "sell": [
+    ["I ____ (to sell) my old Nintendo Switch on Marktplaats within two hours yesterday.", "ps"],
+    ["They ____ (to sell) out all fifty thousand festival tickets in ten minutes last week.", "ps"],
+    ["Our class ____ (to sell) homemade cupcakes at school to raise money for charity last Friday.", "ps"],
+    ["Have you ____ (to sell) your old textbooks from last year yet?", "pp"],
+    ["The band has already ____ (to sell) over a million copies of their debut album.", "pp"],
+    ["I have ____ (to sell) three pairs of vintage sneakers on Vinted this month.", "pp"],
+    ["Fresh stroopwafels are ____ (to sell) at the market every Saturday.", "pp", "", "passive"]
+  ],
+  "send": [
+    ["I ____ (to send) you the link to the Spotify playlist five minutes ago.", "ps"],
+    ["She ____ (to send) a voice note that was almost four minutes long last night!", "ps"],
+    ["We ____ (to send) postcards from Rome to our grandparents last summer.", "ps"],
+    ["Have you ____ (to send) your finished essay to the teacher yet?", "pp"],
+    ["He has already ____ (to send) me twenty memes today.", "pp"],
+    ["I have just ____ (to send) a Tikkie for the pizza we ordered.", "pp"],
+    ["The test results will be ____ (to send) to your parents next week.", "pp", "", "passive"]
+  ],
+  "set": [
+    ["I ____ (to set) three different alarms last night so I wouldn't oversleep today.", "ps"],
+    ["She ____ (to set) a new high score on Temple Run during the bus ride yesterday.", "ps"],
+    ["We ____ (to set) up a Discord server for our gaming clan last weekend.", "ps"],
+    ["Have you ____ (to set) your alarm for tomorrow morning's early training?", "pp"],
+    ["The game developers have just ____ (to set) the release date for November.", "pp"],
+    ["He has ____ (to set) a great example for the younger players on the team.", "pp"]
+  ],
+  "shake": [
+    ["The whole room ____ (to shake) when the bass dropped at the concert last night!", "ps"],
+    ["Both team captains ____ (to shake) hands before kick-off yesterday afternoon.", "ps"],
+    ["Ten minutes ago, I ____ (to shake) a bottle of iced tea before opening it, and it fizzed everywhere.", "ps"],
+    ["The sudden news about the school closing has ____ (to shake) everyone in our class.", "pp"],
+    ["Have you ever ____ (to shake) hands with a professional football player?", "pp"],
+    ["I ____ (to shake) the snow off my boots before I walked into the hallway.", "ps"]
+  ],
+  "show": [
+    ["Yesterday, he ____ (to show) us a secret trick to beat the final boss in seconds.", "ps"],
+    ["She ____ (to show) me all the photos from her holiday in Greece last week.", "ps"],
+    ["The referee ____ (to show) a yellow card for diving in the second half yesterday.", "ps"],
+    ["Have you ____ (to show) your parents your report card yet?", "pp"],
+    ["I have already ____ (to show) you how to solve this equation twice!", "pp"],
+    ["This season has ____ (to show) that our team can compete with the best.", "pp"]
+  ],
+  "sing": [
+    ["Everyone in the stadium ____ (to sing) along to the chorus at the top of their lungs last night.", "ps"],
+    ["She ____ (to sing) a solo at the school talent show last Friday and won first prize.", "ps"],
+    ["We ____ (to sing) karaoke in the living room until midnight last Saturday.", "ps"],
+    ["Have you ever ____ (to sing) in front of a live audience?", "pp"],
+    ["He has ____ (to sing) in a local rock band since he was fourteen.", "pp"],
+    ["I have ____ (to sing) that catchy chorus in my head all day long!", "pp"],
+    ["The national anthem is ____ (to sing) before every international match.", "pp", "", "passive"]
+  ],
+  "sleep": [
+    ["I ____ (to sleep) for eleven hours straight last night after returning from camp.", "ps"],
+    ["We ____ (to sleep) in tents during the music festival in Biddinghuizen last summer.", "ps"],
+    ["My cat ____ (to sleep) on my keyboard all afternoon yesterday.", "ps"],
+    ["I haven't ____ (to sleep) well all week because of the heat in my bedroom.", "pp"],
+    ["Have you ever ____ (to sleep) through your alarm and missed your first class?", "pp"],
+    ["She has already ____ (to sleep) for three hours on the plane to New York.", "pp"],
+    ["She was tired because she had hardly ____ (to sleep) the night before.", "pp", "", "had"],
+    ["I have a headache because I hardly ____ (to sleep) last night.", "ps", "", "trap"]
+  ],
+  "speak": [
+    ["I ____ (to speak) only English during our entire exchange week in London last month.", "ps"],
+    ["The headteacher ____ (to speak) to our class about cyberbullying yesterday morning.", "ps"],
+    ["We ____ (to speak) on FaceTime for over two hours last night.", "ps"],
+    ["Have you ____ (to speak) to the maths teacher about retaking the test yet?", "pp"],
+    ["I have never ____ (to speak) in front of more than a hundred people before.", "pp"],
+    ["She has ____ (to speak) three languages fluently since she was a child.", "pp"],
+    ["English is ____ (to speak) all over the world.", "pp", "", "passive"]
+  ],
+  "spend": [
+    ["I ____ (to spend) all my birthday money on new gaming gear last weekend.", "ps"],
+    ["We ____ (to spend) the whole afternoon at the skatepark yesterday.", "ps"],
+    ["She ____ (to spend) four hours editing her YouTube video last night.", "ps"],
+    ["Have you ____ (to spend) too much time on your phone this week?", "pp"],
+    ["I have already ____ (to spend) fifty euros on snacks this month!", "pp"],
+    ["They have ____ (to spend) every summer in Spain since 2018.", "pp"],
+    ["He couldn't buy the game because he had already ____ (to spend) all his money.", "pp", "", "had"],
+    ["I have no money left because I ____ (to spend) it all at the fair last night.", "ps", "", "trap"]
+  ],
+  "stand": [
+    ["We ____ (to stand) in line outside the concert venue for three hours yesterday.", "ps"],
+    ["I ____ (to stand) on the crowded train all the way from Amsterdam to Utrecht this morning.", "ps"],
+    ["The whole crowd ____ (to stand) up and cheered when our team scored in the 90th minute last night.", "ps"],
+    ["My legs are tired because I have ____ (to stand) in this queue since two o'clock!", "pp"],
+    ["Have you ever ____ (to stand) right in the front row at a concert?", "pp"],
+    ["That old arcade has ____ (to stand) on the corner of our street for decades.", "pp"]
+  ],
+  "swim": [
+    ["We ____ (to swim) in the Mediterranean Sea every single day during our holiday last July.", "ps"],
+    ["She ____ (to swim) fifty laps in the indoor pool before school yesterday morning.", "ps"],
+    ["I ____ (to swim) across the lake and back in twenty minutes last summer.", "ps"],
+    ["Have you ever ____ (to swim) with dolphins or sea turtles?", "pp"],
+    ["I have never ____ (to swim) in water as cold as the North Sea in April!", "pp"],
+    ["He has ____ (to swim) competitively for the local club since he was eight.", "pp"],
+    ["She was exhausted because she had ____ (to swim) thirty laps.", "pp", "", "had"]
+  ],
+  "take": [
+    ["Someone ____ (to take) my spot at the lunch table while I was getting water yesterday.", "ps"],
+    ["We ____ (to take) over a hundred selfies during the school trip to Paris last month.", "ps"],
+    ["I ____ (to take) the wrong bus this morning and ended up on the other side of town!", "ps"],
+    ["Who has ____ (to take) my phone charger from my desk?", "pp"],
+    ["Have you ____ (to take) your driving theory exam yet?", "pp"],
+    ["She has already ____ (to take) three paracetamol for her headache today.", "pp"],
+    ["This photo was ____ (to take) during our trip to Berlin.", "pp", "", "passive"]
+  ],
+  "teach": [
+    ["My older brother ____ (to teach) me how to play guitar chords last summer.", "ps"],
+    ["Mr Van Dijk ____ (to teach) us a cool memory trick for irregular verbs yesterday.", "ps"],
+    ["She ____ (to teach) her dog how to give a high five last weekend.", "ps"],
+    ["YouTube tutorials have ____ (to teach) me almost everything I know about video editing.", "pp"],
+    ["Has anyone ever ____ (to teach) you how to solve a Rubik's Cube?", "pp"],
+    ["Mrs Jansen has ____ (to teach) biology at our school for fifteen years.", "pp"]
+  ],
+  "tell": [
+    ["I ____ (to tell) you not to click on that suspicious link yesterday!", "ps"],
+    ["She ____ (to tell) us a hilarious story about her awkward first date last night.", "ps"],
+    ["The teacher ____ (to tell) everyone to put their phones in the phone hotel this morning.", "ps"],
+    ["Have you ____ (to tell) your parents that you got a 9 for English yet?", "pp"],
+    ["I have already ____ (to tell) him ten times to turn his microphone down!", "pp"],
+    ["Nobody has ____ (to tell) me what time practice starts tomorrow.", "pp"],
+    ["We were ____ (to tell) to wait outside the classroom.", "pp", "", "passive"],
+    ["You have to watch this video. Julia ____ (to tell) me about it yesterday.", "ps", "", "trap"]
+  ],
+  "think": [
+    ["I ____ (to think) the biology test was going to be much harder than it actually was yesterday.", "ps"],
+    ["She ____ (to think) of a brilliant idea for our group vlog last night.", "ps"],
+    ["We ____ (to think) we had won the match until the referee disallowed the goal last Saturday.", "ps"],
+    ["Have you ____ (to think) about which profile you're going to choose next year?", "pp"],
+    ["I have ____ (to think) about your offer, and I'm definitely joining your team!", "pp"],
+    ["He hasn't ____ (to think) this prank through at all.", "pp"]
+  ],
+  "wake": [
+    ["I ____ (to wake) up at six o'clock this morning because I was excited for our school trip.", "ps", "woke"],
+    ["A loud clap of thunder ____ (to wake) everyone in the house at three in the morning last night.", "ps", "woke"],
+    ["She ____ (to wake) up late on Saturday and missed the first half of her hockey match.", "ps", "woke"],
+    ["Have you just ____ (to wake) up? It's already one o'clock in the afternoon!", "pp", "woken"],
+    ["My phone notifications have ____ (to wake) me up three times tonight.", "pp", "woken"],
+    ["The baby has finally ____ (to wake) up from her afternoon nap.", "pp", "woken"]
+  ],
+  "throw": [
+    ["He ____ (to throw) his controller onto the sofa after losing in the 90th minute last night.", "ps"],
+    ["I ____ (to throw) my empty energy drink can into the recycling bin ten minutes ago.", "ps"],
+    ["Our quarterback ____ (to throw) a fifty-yard touchdown pass in the final seconds yesterday.", "ps"],
+    ["Someone has ____ (to throw) a wet paper towel onto the ceiling of the boys' bathroom!", "pp"],
+    ["Have you ____ (to throw) away my old maths notebook by accident?", "pp"],
+    ["We have ____ (to throw) a surprise party for our best friend every year since primary school.", "pp"]
+  ],
+  "wear": [
+    ["I ____ (to wear) my brand-new Jordan sneakers to school for the first time yesterday.", "ps"],
+    ["Everyone ____ (to wear) neon colours to the glow-in-the-dark school party last Friday.", "ps"],
+    ["She ____ (to wear) her lucky jersey during the championship final last weekend.", "ps"],
+    ["I have ____ (to wear) this oversized hoodie almost every day this winter.", "pp"],
+    ["Have you ever ____ (to wear) contact lenses instead of glasses?", "pp"],
+    ["He has ____ (to wear) out his skateboard shoes from doing too many ollies.", "pp"],
+    ["A helmet must be ____ (to wear) at the climbing park.", "pp", "", "passive"]
+  ],
+  "win": [
+    ["Our squad ____ (to win) three Victory Royales in a row last night!", "ps"],
+    ["Max Verstappen ____ (to win) the Dutch Grand Prix in 2023 in front of his home crowd.", "ps"],
+    ["She ____ (to win) two free VIP tickets to the festival in a radio contest yesterday.", "ps"],
+    ["Have you ever ____ (to win) a prize at a funfair claw machine?", "pp"],
+    ["Our school football team has ____ (to win) every single match in the tournament so far!", "pp"],
+    ["I have never ____ (to win) anything in an online giveaway.", "pp"],
+    ["Our team has, after three difficult seasons, finally ____ (to win) a trophy.", "pp", "", "far"]
+  ],
+  "write": [
+    ["I ____ (to write) a five-hundred-word essay for English in just forty minutes yesterday.", "ps"],
+    ["She ____ (to write) her own rap verse for our music class project last week.", "ps"],
+    ["We ____ (to write) our names on the wall of the youth club before leaving last summer.", "ps"],
+    ["Have you ____ (to write) the conclusion of your history paper yet?", "pp"],
+    ["Taylor Swift has ____ (to write) hundreds of hit songs since she started her career.", "pp"],
+    ["I have already ____ (to write) down all the homework in my planner.", "pp"],
+    ["This song was ____ (to write) by a student from our school.", "pp", "", "passive"],
+    ["I have never in my whole life ____ (to write) such a long email.", "pp", "", "far"]
+  ]
+};
+
+/* ---------- Helpers ---------- */
+const $=function(s,r){return (r||document).querySelector(s);};
+const $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+const app=$('#app');
+const esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+const pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+const strip=function(s){return s.replace(/\s*\(.*?\)/g,'').trim();};
+const norm=function(s){return s.toLowerCase().replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();};
+const variants=function(s){return norm(s).split('/').map(function(x){return x.trim();}).filter(Boolean);};
+function isOk(typed,correct,isInf){
+  let t=norm(typed),c=correct;
+  if(isInf){t=t.replace(/^to /,'');c=c.replace(/^to /,'');}
+  if(!t)return false;
+  const v=variants(c);
+  const parts=t.split('/').map(function(x){return x.trim();}).filter(Boolean);
+  return parts.length>0&&parts.every(function(p){return v.indexOf(p)>-1;});
+}
+const LAB={inf:'Infinitive',ps:'Past simple',pp:'Voltooid deelwoord'};
+const NAMES={1:'Rijtjes stampen',2:'In de context',3:'Speedrun',4:'Kruiswoordpuzzel'};
+
+const ICO={
+  list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h6M4 18h5"/><path d="M14 19l1-4 6-6 3 3-6 6z" transform="translate(-3 0)"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h10M4 16h14"/><path d="M17 11h3v5h-3z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  flame:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 14v4M8 21h8"/></svg>',
+  vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
+  bulb:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+};
+
+/* ---------- State ---------- */
+const TOP=['be','have','do','say','go','get','make','know','think','take','see','come','give','find','tell','feel','become','leave','put','keep','let','begin','show','hear','run','bring','write','hold','pay','meet'];
+V.forEach(function(v){v.top=TOP.indexOf(v.key)>-1;});
+let pool='all',hard=false,G=null,timer=null;
+
+function currentMonthKey(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+function checkMonthlyReset(){
+  try{
+    const cur=currentMonthKey();
+    const saved=localStorage.getItem('verbgym.month');
+    if(saved&&saved!==cur){
+      localStorage.removeItem('verbgym.mastered');
+      localStorage.removeItem('verbgym.weak');
+      localStorage.removeItem('verbgym.hi');
+    }
+    localStorage.setItem('verbgym.month',cur);
+  }catch(e){}
+}
+checkMonthlyReset();
+
+let hi=loadHi(),weak=loadWeak(),mastered=loadMastered();
+const MASTER_TARGET=3;
+
+function loadWeak(){try{return JSON.parse(localStorage.getItem('verbgym.weak')||'{}')||{};}catch(e){return {};}}
+function saveWeak(){try{localStorage.setItem('verbgym.weak',JSON.stringify(weak));}catch(e){}}
+function loadMastered(){try{return JSON.parse(localStorage.getItem('verbgym.mastered')||'{}')||{};}catch(e){return {};}}
+function saveMastered(){try{localStorage.setItem('verbgym.mastered',JSON.stringify(mastered));}catch(e){}}
+const isMastered=function(key){return (mastered[key]||0)>=MASTER_TARGET;};
+const weakVerbs=function(){return V.filter(function(v){return weak[v.key]>0;});};
+const cheat={q:'',l:'all',hide:{ps:false,pp:false,nl:false}};
+function loadHi(){try{return JSON.parse(localStorage.getItem('verbgym.hi')||'{}')||{};}catch(e){return {};}}
+function saveHi(){try{localStorage.setItem('verbgym.hi',JSON.stringify(hi));}catch(e){}}
+const poolVerbs=function(){
+  if(pool==='weak'){const w=weakVerbs();return w.length?w:V;}
+  if(pool==='top')return V.filter(function(v){return v.top;});
+  return V.filter(function(v){return pool==='all'||v.l===pool;});
+};
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function speak(txt,lang){
+  if(!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  /* 'read' klinkt in de past simple en als voltooid deelwoord als 'red' */
+  txt=txt.replace('to read, read, read','to read, red, red');
+  const clean=txt.replace(/\(.*?\)/g,'').replace(/\s*\/\s*/g,', ');
+  const u=new SpeechSynthesisUtterance(clean);
+  u.lang=lang||'en-GB';
+  u.rate=0.92;
+  window.speechSynthesis.speak(u);
+}
+function spkBtn(v){
+  const t=v.inf+', '+v.ps+', '+v.pp;
+  return '<button type="button" class="spk-pill" data-act="spk" data-txt="'+esc(t)+'">'+ICO.vol+'<span>Luister</span></button>';
+}
+
+/* ---------- Gedeelde onderdelen ---------- */
+function themeBtn(){
+  const dark=isDark();
+  return '<button type="button" class="theme-btn" data-act="theme" aria-label="'+(dark?'Schakel naar licht thema':'Schakel naar donker thema')+'" title="'+(dark?'Licht thema':'Donker thema')+'">'+(dark?ICO.sun:ICO.moon)+'</button>';
+}
+function top(right){
+  return '<header class="top">' +
+    '<div class="brand-group">' +
+      '<button class="brand" data-act="home" aria-label="Naar het startscherm"><i></i>Verb Gym</button>' +
+      '<span class="level-badge">vmbo 1 t/m 4</span>' +
+    '</div>' +
+    '<div class="top-actions">' + (right||'') + themeBtn() + '</div>' +
+  '</header>';
+}
+function hudHtml(extra,timeBar){
+  return '<div class="hud"><button class="btn ghost" data-act="stop">'+ICO.back+'<span>Stop</span></button><div class="pills">'+(extra||'')+
+    '<span class="pill score-pop" id="pScoreWrap">Score <b id="pScore">'+G.score+'</b></span>'+
+    '<span class="pill streak" id="pStreak">'+ICO.flame+'<b id="sv">'+G.streak+'</b> streak</span>'+themeBtn()+'</div></div>'+
+    '<div class="bar'+(timeBar?' time':'')+'" aria-hidden="true"><i id="bar"></i></div>';
+}
+function updateHud(){
+  if(!G)return;
+  const s=$('#pScore');if(s)s.textContent=G.score;
+  const st=$('#sv');if(st)st.textContent=G.streak;
+  const p=$('#pStreak');if(p)p.classList.toggle('hot',G.streak>=3);
+  if(G.mode===4){
+    const h=$('#pHints b');if(h)h.textContent=G.hints;
+    if(!G.timed){const b=$('#bar');if(b){const ok=G.puz.words.filter(function(w){return w.state==='ok';}).length;b.style.width=(ok/G.puz.words.length*100)+'%';}}
+  }else if(G.mode!==3){const b=$('#bar');if(b){const done=G.i+(G.checked?1:0);b.style.width=(done/G.queue.length*100)+'%';}}
+}
+function showPtsFloat(pts){
+  const wrap=$('#pScoreWrap');
+  if(!wrap)return;
+  const old=$('.pts-float',wrap);if(old)old.remove();
+  const el=document.createElement('span');
+  el.className='pts-float';
+  el.textContent='+'+pts;
+  wrap.appendChild(el);
+  setTimeout(function(){if(el.parentNode)el.remove();},900);
+}
+function award(v){
+  G.streak++;
+  G.best=Math.max(G.best,G.streak);
+  if(G.streak>(hi.bestStreak||0)){hi.bestStreak=G.streak;saveHi();}
+  const base=(G.mode===1&&hard)?15:10;
+  const pts=base+Math.min(G.streak-1,5)*2;
+  G.score+=pts;
+  G.correct++;
+  if(v){
+    mastered[v.key]=Math.min(MASTER_TARGET,(mastered[v.key]||0)+1);
+    saveMastered();
+    if(weak[v.key]){weak[v.key]--;if(weak[v.key]<=0)delete weak[v.key];saveWeak();}
+  }
+  updateHud();
+  showPtsFloat(pts);
+  const p=$('#pStreak');if(p){p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');}
+}
+function miss(v){
+  G.streak=0;
+  if(v){
+    G.missed.set(v.inf,v);
+    weak[v.key]=(weak[v.key]||0)+3;saveWeak();
+    if(mastered[v.key]){delete mastered[v.key];saveMastered();}
+  }
+  updateHud();
+}
+function newG(mode,extra){
+  const g={mode:mode,score:0,streak:0,best:0,correct:0,total:0,missed:new Map(),checked:false,i:0,queue:[]};
+  for(const k in extra)g[k]=extra[k];
+  return g;
+}
+
+/* ---------- Home ---------- */
+function home(){
+  stopTimer();G=null;
+  const n1=V.filter(function(v){return v.l===1;}).length;
+  const n2=V.length-n1;
+  const nw=weakVerbs().length;
+  const nt=V.filter(function(v){return v.top;}).length;
+  if(pool==='weak'&&!nw)pool='all';
+
+  const bestStreak=hi.bestStreak||0;
+  const totalRecord=(hi.m1||0)+(hi.m2||0)+(hi.m3||0)+(hi.m4||0);
+
+  const rec=function(k){return hi[k]?'<span class="rec"><b>'+hi[k]+'</b> punten record</span>':'<span class="rec">Nog geen record</span>';};
+  const chip=function(v,label){
+    const active=String(pool)===String(v);
+    return '<button class="chip" data-act="pool" data-pool="'+v+'" aria-pressed="'+active+'"><span>'+label+'</span><i class="chip-dot" aria-hidden="true"></i></button>';
+  };
+
+  const navRight=
+    '<div class="streak-pill'+(bestStreak>0?' active':'')+'" title="Jouw beste reeks op rij">'+
+      ICO.flame+'<span>'+bestStreak+' op rij</span>'+
+    '</div>'+
+    '<button class="btn outline" data-act="cheat">'+ICO.book+'<span>Spiekbriefje ('+V.length+')</span></button>';
+
+  const activePool=poolVerbs();
+  const masteredCount=activePool.filter(function(v){return isMastered(v.key);}).length;
+  const pct=activePool.length?Math.round(masteredCount/activePool.length*100):0;
+  const r=25,circ=+(2*Math.PI*r).toFixed(1),offset=+(circ*(1-pct/100)).toFixed(1);
+  const monthNames=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+  const curMonthName=monthNames[new Date().getMonth()];
+
+  app.innerHTML=top(navRight)+
+  '<section class="hero">'+
+    '<div>'+
+      '<h1>Irregular verbs:<span class="accent">ken je ze echt?</span></h1>'+
+      '<p class="lead">Kies hieronder een oefenvorm en train de onregelmatige werkwoorden.</p>'+
+      '<div class="hero-pills">'+
+        '<span class="meta-pill">4 oefenvormen</span>'+
+        '<span class="meta-pill record">'+ICO.trophy+'<span>Totaalrecord: <b>'+totalRecord+' ptn</b></span></span>'+
+      '</div>'+
+    '</div>'+
+    '<aside class="setup-card" aria-label="Kies woordenlijst en bekijk je voortgang">'+
+      '<div class="setup-head"><span>Oefenen met</span><span>'+activePool.length+' werkwoorden</span></div>'+
+      '<div class="setup-body">'+
+        '<div class="setup-grid">'+
+          chip('all','Alles ('+V.length+')')+
+          chip('top','Meest gebruikt ('+nt+')')+
+          chip(1,'Lijst 1 · be–hit')+
+          chip(2,'Lijst 2 · hold–write')+
+          (nw?'<div class="weak-row">'+chip('weak','Nog oefenen ('+nw+')')+'<button class="btn outline" style="min-height:38px;padding-inline:12px" data-act="clearweak" title="Wis struikelblokken">Wis</button></div>':'')+
+        '</div>'+
+        '<div class="mastery-inline" aria-label="Voortgang van geselecteerde lijst">'+
+          '<div class="ring-wrap" aria-hidden="true">'+
+            '<svg class="ring-svg" viewBox="0 0 62 62">'+
+              '<circle class="ring-bg" cx="31" cy="31" r="'+r+'"></circle>'+
+              '<circle class="ring-fg" cx="31" cy="31" r="'+r+'" stroke-dasharray="'+circ+'" stroke-dashoffset="'+offset+'"></circle>'+
+            '</svg>'+
+            '<span class="ring-pct">'+pct+'%</span>'+
+          '</div>'+
+          '<div class="mastery-info">'+
+            '<span class="mastery-title">'+masteredCount+' van '+activePool.length+' beheerst</span>'+
+            '<span class="mastery-sub">Maanddoel '+curMonthName+' · 3× foutloos</span>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+    '</aside>'+
+  '</section>'+
+  '<section class="modes">'+
+  '<article class="mode" style="--c:var(--m1)"><div class="ico">'+ICO.list+'</div><h2>Rijtjes stampen</h2>'+
+  '<p>Je krijgt het Nederlands en de infinitive. Typ zelf de past simple en het voltooid deelwoord.</p>'+
+  '<div class="eg">verdragen · to bear<br>→ ____ · ____</div>'+
+  '<label class="tog"><input type="checkbox" id="hard"'+(hard?' checked':'')+'>Moeilijker: je krijgt een willekeurige vorm</label>'+
+  '<div class="foot">'+rec('m1')+'<button class="btn primary" data-act="start1">Start</button></div></article>'+
+  '<article class="mode" style="--c:var(--m2)"><div class="ico">'+ICO.chat+'</div><h2>In de context</h2>'+
+  '<p>Kies of de zin past simple of een voltooid deelwoord nodig heeft en vul de juiste vorm in.</p>'+
+  '<div class="eg">Yesterday, she ____ (to buy) a new jacket.</div>'+
+  '<div class="foot">'+rec('m2')+'<button class="btn primary" data-act="start2">Start</button></div></article>'+
+  '<article class="mode" style="--c:var(--m3)"><div class="ico">'+ICO.bolt+'</div><h2>Speedrun</h2>'+
+  '<p>60 seconden, meerkeuze. Klik zoveel mogelijk juiste vormen aan en haal een highscore.</p>'+
+  '<div class="eg">past simple van to bear?<br>bore · borne · beared · bear</div>'+
+  '<div class="foot">'+rec('m3')+'<button class="btn primary" data-act="start3">Start</button></div></article>'+
+  '<article class="mode" style="--c:var(--m4)"><div class="ico">'+ICO.grid+'</div><h2>Kruiswoordpuzzel</h2>'+
+  '<p>Elke puzzel is nieuw: vul de juiste vorm van willekeurige werkwoorden in het raster in.</p>'+
+  '<div class="eg">Past simple van to catch (vangen)<br>→ C A U G H T</div>'+
+  '<div class="mini-seg" role="group" aria-label="Kies de variant">'+
+    '<button type="button" data-act="ptime" data-v="0" aria-pressed="'+(!puzTimed)+'">Rustig</button>'+
+    '<button type="button" data-act="ptime" data-v="1" aria-pressed="'+puzTimed+'">Op tijd · 6 min</button></div>'+
+  '<div class="foot">'+(hi.m4?'<span class="rec"><b>'+hi.m4+'</b> record · op tijd</span>':'<span class="rec">Nog geen record (op tijd)</span>')+'<button class="btn primary" data-act="start4">Start</button></div></article>'+
+  '</section>';
+}
+
+/* ---------- Spiekbriefje ---------- */
+/* Luidspreker in een verborgen vakje: voorlezen zonder te onthullen */
+function hidSpk(v,k){
+  const names={ps:'past simple',pp:'voltooid deelwoord',nl:'vertaling'};
+  /* 'read' klinkt in de past simple en als voltooid deelwoord als 'red' */
+  const txt=(v.key==='read'&&k!=='nl')?'red':v[k];
+  return '<button type="button" class="cell-spk" data-act="spk" data-txt="'+esc(txt)+'"'+(k==='nl'?' data-lang="nl-NL"':'')+' title="Luister zonder te onthullen" aria-label="Luister naar de verborgen '+names[k]+' van '+esc(v.inf)+'">'+ICO.vol+'</button>';
+}
+function cheatRows(){
+  const q=cheat.q.trim().toLowerCase();
+  const list=V.filter(function(v){
+    if(cheat.l==='weak'&&!(weak[v.key]>0))return false;
+    if(cheat.l==='top'&&!v.top)return false;
+    if(cheat.l!=='all'&&cheat.l!=='weak'&&cheat.l!=='top'&&v.l!==cheat.l)return false;
+    if(!q)return true;
+    return (v.inf+' '+v.ps+' '+v.pp+' '+v.nl).toLowerCase().indexOf(q)>-1;
+  });
+  return {list:list,html:list.map(function(v){
+    const cnt=weak[v.key]||0;
+    const mCnt=mastered[v.key]||0;
+    const isM=mCnt>=MASTER_TARGET;
+    const badge=cnt?'<span class="wflag'+(cnt>=2?' high':'')+'" title="Nog '+cnt+'× oefenen" aria-label="Nog '+cnt+' keer oefenen">'+ICO.warn+'</span>':(isM?'<span class="mflag" title="Beheerst (3× goed)" aria-label="Beheerst">'+ICO.check+'</span>':(mCnt>0?'<span class="mflag" style="opacity:.65;font:700 11px var(--f-body)" title="'+mCnt+' van 3 keer goed">'+mCnt+'/3</span>':''));
+    return '<tr><td class="m c-inf spk-word" data-act="spk" data-txt="'+esc(v.inf+', '+v.ps+', '+v.pp)+'" title="Klik om te luisteren">'+esc(v.inf)+'</td><td class="m c-ps" data-act="rev">'+esc(v.ps)+hidSpk(v,'ps')+'</td><td class="m c-pp" data-act="rev">'+esc(v.pp)+hidSpk(v,'pp')+'</td><td class="nl c-nl" data-act="rev">'+esc(v.nl)+badge+hidSpk(v,'nl')+'</td></tr>';
+  }).join('')};
+}
+function cheatView(){
+  stopTimer();G=null;
+  track('/spiekbriefje','Spiekbriefje geopend');
+  const nw=weakVerbs().length;
+  if(cheat.l==='weak'&&!nw)cheat.l='all';
+  const hid=function(k){return cheat.hide[k];};
+  const chip=function(v,label){return '<button class="chip" data-act="cl" data-l="'+v+'" aria-pressed="'+(String(cheat.l)===String(v))+'">'+label+'</button>';};
+  const hb=function(k,label){return '<button class="chip" data-act="hide" data-col="'+k+'" aria-pressed="'+hid(k)+'">'+label+'</button>';};
+  app.innerHTML=top('<button class="btn outline" data-act="home">'+ICO.back+'<span>Terug</span></button>')+
+  '<section><h1 style="font-size:clamp(30px,5vw,48px)">Spiekbriefje</h1>'+
+  '<p class="lead">Alle '+V.length+' onregelmatige werkwoorden op een rij. Wil je jezelf overhoren? Verberg een kolom en tik op een vakje om het antwoord te zien, of tik op de luidspreker om het te horen terwijl het verborgen blijft. Tik op het hele werkwoord in de eerste kolom om de uitspraak te horen.</p>'+
+  '<div class="cs-tools"><label class="sr" for="q">Zoek een werkwoord</label><input id="q" class="search" type="search" placeholder="Zoek een werkwoord of Nederlands woord" autocomplete="off" value="'+esc(cheat.q)+'">'+
+  '<div class="chips">'+chip('all','Alles')+chip('top','Meest gebruikt')+chip(1,'Lijst 1')+chip(2,'Lijst 2')+(nw?chip('weak','Nog oefenen ('+nw+')'):'')+'</div></div>'+
+  '<div class="cs-tools" style="margin-top:0"><span class="lab">Verberg</span><div class="chips">'+hb('ps','Past simple')+hb('pp','Voltooid deelwoord')+hb('nl','Vertaling')+'</div></div>'+
+  '<p class="count" id="cnt"></p>'+
+  '<div class="tblwrap"><table id="tbl"><thead><tr><th>Hele werkwoord</th><th>Past simple</th><th>Voltooid deelwoord</th><th>Vertaling</th></tr></thead><tbody id="tb"></tbody></table></div></section>';
+  fillCheat();
+  $('#q').addEventListener('input',function(e){cheat.q=e.target.value;fillCheat();});
+}
+function fillCheat(){
+  const r=cheatRows();
+  $('#tb').innerHTML=r.list.length?r.html:'<tr><td colspan="4" class="empty">Geen werkwoord gevonden.</td></tr>';
+  $('#cnt').textContent=r.list.length+' werkwoorden';
+  const t=$('#tbl');
+  ['ps','pp','nl'].forEach(function(k){t.classList.toggle('hid-'+k,cheat.hide[k]);});
+}
+
+/* ---------- Stand 1: rijtjes stampen ---------- */
+function startDrill(verbs){
+  track('/start/rijtjes-stampen-'+pool,'Start: Rijtjes stampen ('+pool+')');
+  const vs=shuffle(verbs).slice(0,10);
+  G=newG(1,{queue:vs.map(function(v){return {v:v,given:hard?pick(['inf','ps','pp']):'inf'};})});
+  drillQ();
+}
+function drillQ(){
+  const q=G.queue[G.i],v=q.v;
+  G.checked=false;
+  const LAB4={inf:'Infinitive',ps:'Past simple',pp:'Voltooid deelwoord',nl:'Vertaling'};
+  const fields=['inf','ps','pp','nl'].map(function(k){
+    if(k==='nl'||k===q.given){
+      return '<div class="fld"><span class="lab">'+LAB4[k]+'</span><div class="fix'+(k==='nl'?' nl':'')+'">'+esc(v[k])+'</div></div>';
+    }
+    return '<div class="fld"><label class="lab" for="in-'+k+'">'+LAB4[k]+'</label><div class="row">'+
+    '<input id="in-'+k+'" data-k="'+k+'" class="in" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
+    '<span class="ans" id="ans-'+k+'" hidden></span></div></div>';
+  }).join('');
+  app.innerHTML='<div class="game wide">'+hudHtml()+
+  '<section class="q" style="--c:var(--m1)"><form id="f" novalidate>'+
+  '<p class="kicker">Rijtjes stampen · vraag '+(G.i+1)+' van '+G.queue.length+'</p>'+
+  '<div class="fields4">'+fields+'</div>'+
+  '<div class="actions"><button class="btn primary" id="go" type="submit">Controleer</button></div>'+
+  '<div class="fb" id="fb" aria-live="polite"></div></form></section></div>';
+  updateHud();
+  const first=$('.in');if(first)first.focus({preventScroll:true});
+}
+function drillSubmit(){
+  const q=G.queue[G.i],v=q.v;
+  if(G.checked){G.i++;if(G.i>=G.queue.length)return finish();return drillQ();}
+  G.checked=true;
+  G.total++;
+  let allOk=true;
+  $$('.in').forEach(function(inp){
+    const k=inp.dataset.k,ok=isOk(inp.value,v[k],k==='inf');
+    inp.disabled=true;inp.classList.add(ok?'ok':'bad');
+    const a=$('#ans-'+k);a.hidden=false;a.className='ans '+(ok?'ok':'bad');
+    a.innerHTML=ok?ICO.check+'<span>Goed</span>':ICO.x+'<span>'+esc(v[k])+'</span>';
+    if(!ok)allOk=false;
+  });
+  if(allOk){
+    award(v);
+  }else{
+    miss(v);
+  }
+  $('#fb').innerHTML=(allOk?'<p class="msg-good">Top, helemaal goed.</p>':'<p class="note">Nog even oefenen. Zo hoort het rijtje:</p>')+
+    '<p class="forms">'+esc(v.inf)+' · '+esc(v.ps)+' · '+esc(v.pp)+spkBtn(v)+'</p>';
+  const go=$('#go');go.textContent=(G.i+1>=G.queue.length)?'Bekijk resultaat':'Volgende';go.focus();
+  updateHud();
+}
+
+/* ---------- Stand 2: in de context ---------- */
+function startCtx(verbs){
+  track('/start/in-de-context-'+pool,'Start: In de context ('+pool+')');
+  const vs=shuffle(verbs.filter(function(v){return S[v.key];})).slice(0,10);
+  G=newG(2,{queue:vs.map(function(v){
+    const extra=S[v.key].filter(function(x){return x[3];});
+    const item=pick(extra.length&&Math.random()<.5?extra:S[v.key].filter(function(x){return !x[3];}));
+    return {v:v,s:item[0],t:item[1],o:item[2],r:item[3]};
+  }),chosen:null});
+  ctxQ();
+}
+function ctxAnswer(q){return (q.t==='ps'&&q.o)?q.o:q.v[q.t];}
+function ctxQ(){
+  const q=G.queue[G.i],v=q.v,parts=q.s.split('____');
+  G.checked=false;G.chosen=null;
+  app.innerHTML='<div class="game">'+hudHtml()+
+  '<section class="q" style="--c:var(--m2)"><form id="f" novalidate>'+
+  '<p class="kicker">In de context · vraag '+(G.i+1)+' van '+G.queue.length+'</p>'+
+  '<p class="sent" id="sent">'+esc(parts[0])+'<input id="gap" class="in gap" type="text" aria-label="Vul de juiste vorm in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+esc(parts[1])+'<span class="hint">'+esc(v.inf)+' = '+esc(v.nl)+'</span></p>'+
+  '<div class="lab tl" id="tl">Welke vorm is nodig?</div>'+
+  '<div class="seg" role="radiogroup" aria-labelledby="tl">'+
+  '<button type="button" class="segb" role="radio" aria-checked="false" data-act="tense" data-t="ps"><b>Past simple</b><small>moment in het verleden, zonder hulpwerkwoord</small></button>'+
+  '<button type="button" class="segb" role="radio" aria-checked="false" data-act="tense" data-t="pp"><b>Voltooid deelwoord</b><small>na have / has / had, of in de lijdende vorm</small></button></div>'+
+  '<div class="actions"><button class="btn primary" id="go" type="submit">Controleer</button></div>'+
+  '<div class="fb" id="fb" aria-live="polite"></div></form></section></div>';
+  updateHud();
+}
+function ctxSubmit(){
+  const q=G.queue[G.i],v=q.v;
+  if(G.checked){G.i++;if(G.i>=G.queue.length)return finish();return ctxQ();}
+  const inp=$('#gap'),typed=inp.value.trim();
+  if(!G.chosen||!typed){$('#fb').innerHTML='<p class="note">Kies eerst een vorm en vul het werkwoord in.</p>';return;}
+  G.checked=true;G.total++;
+  const ans=ctxAnswer(q),tOk=G.chosen===q.t,fOk=isOk(typed,ans,false);
+  const parts=q.s.split('____');
+  $('#sent').innerHTML=esc(parts[0])+(fOk?'':'<del>'+esc(typed)+'</del> ')+'<mark class="ok">'+esc(ans)+'</mark>'+esc(parts[1]);
+  $$('.segb').forEach(function(b){
+    b.disabled=true;
+    if(b.dataset.t===q.t)b.classList.add('ok');
+    else if(b.dataset.t===G.chosen)b.classList.add('bad');
+  });
+  const RULES={
+    passive:'Dit is de lijdende vorm: een vorm van to be (zoals is, was, been of be) + voltooid deelwoord. Het onderwerp doet de handeling niet zelf.',
+    had:'Na had of hadn\'t komt het voltooid deelwoord (past perfect): dit gaat over iets vóór een ander moment in het verleden.',
+    far:'Have of has en het werkwoord horen bij elkaar, ook als er woorden tussen staan. Je hebt dus het voltooid deelwoord nodig (present perfect).',
+    trap:'Let op: have of has staat wel in de zin, maar hoort niet bij het gat. Het gat gaat over een afgerond moment in het verleden: past simple.'
+  };
+  const rule=RULES[q.r]||(q.t==='ps'?'Een afgerond moment in het verleden vraagt om de past simple.':'Met have of has ervoor heb je het voltooid deelwoord nodig (present perfect).');
+  const li=function(ok,text){return '<li class="'+(ok?'ok':'bad')+'">'+(ok?ICO.check:ICO.x)+'<span>'+text+'</span></li>';};
+  $('#fb').innerHTML='<ul class="fblist">'+
+    li(tOk,tOk?'Goede keuze: <b>'+LAB[q.t].toLowerCase()+'</b>.':'Dit was <b>'+LAB[q.t].toLowerCase()+'</b>.')+
+    li(fOk,fOk?'Juiste vorm.':'Juiste vorm: <b>'+esc(ans)+'</b>.')+'</ul>'+
+    '<p class="why">'+rule+'</p><p class="forms">'+esc(v.inf)+' · '+esc(v.ps)+' · '+esc(v.pp)+spkBtn(v)+'</p>';
+  if(tOk&&fOk){award(v);}else{miss(v);}
+  const go=$('#go');go.textContent=(G.i+1>=G.queue.length)?'Bekijk resultaat':'Volgende';go.focus();
+  updateHud();
+}
+
+/* ---------- Stand 3: speedrun ---------- */
+function regularFake(inf){
+  const b=inf.replace(/^to /,'');
+  if(/e$/.test(b))return b+'d';
+  if(/[^aeiou]y$/.test(b))return b.slice(0,-1)+'ied';
+  if(/^[^aeiou]*[aeiou][bdgmnprt]$/.test(b))return b+b.slice(-1)+'ed';
+  return b+'ed';
+}
+function makeOptions(v,kind){
+  const seen={},out=[];
+  variants(v[kind]).forEach(function(x){seen[x]=1;});
+  function add(txt){
+    const vs=variants(txt);
+    if(vs.some(function(x){return seen[x];}))return;
+    vs.forEach(function(x){seen[x]=1;});
+    out.push(strip(txt));
+  }
+  if(v.key==='lie')seen.lied=1;
+  if(v.key==='hang')seen.hanged=1;
+  const other=kind==='ps'?v.pp:v.ps;
+  shuffle([other,regularFake(v.inf),v.inf.replace(/^to /,'')]).forEach(function(t){if(out.length<3)add(t);});
+  let guard=0;
+  while(out.length<3&&guard++<300){const w=pick(V);add(pick([w.ps,w.pp]));}
+  const all=shuffle(out.map(function(t){return {t:t,ok:false};}).concat([{t:strip(v[kind]),ok:true}]));
+  return {opts:all,ci:all.findIndex(function(o){return o.ok;})};
+}
+function speedIntro(){
+  stopTimer();G=null;
+  app.innerHTML='<div class="game">'+top('')+
+  '<section class="q intro" style="--c:var(--m3)"><p class="kicker">Speedrun</p><h1 style="font-size:clamp(30px,6vw,46px)">60 seconden. Zoveel mogelijk goed.</h1>'+
+  '<ul class="rules"><li>Je ziet een werkwoord en kiest uit vier vormen.</li><li>Goed antwoord: punten, en je streak groeit. Hoe langer je streak, hoe meer bonuspunten.</li><li>Fout antwoord: je streak start opnieuw. Je ziet kort het goede antwoord.</li><li>Op een computer kun je ook de toetsen 1 tot en met 4 gebruiken.</li></ul>'+
+  '<p>'+(hi.m3?'Jouw record: <b>'+hi.m3+'</b> punten.':'Nog geen record. Jij zet de eerste.')+'</p>'+
+  '<div class="actions"><button class="btn primary" data-act="go3">'+ICO.bolt+'<span>Start de klok</span></button><button class="btn outline" data-act="home">Terug</button></div></section></div>';
+}
+function startSpeed(){
+  track('/start/speedrun-'+pool,'Start: Speedrun ('+pool+')');
+  G=newG(3,{running:true,lock:false,last:null,dur:60000,cur:null,vs:poolVerbs()});
+  app.innerHTML='<div class="game" style="--c:var(--m3)">'+
+    hudHtml('<span class="pill" id="pTime">'+ICO.clock+'<b id="tv">60</b> s</span>',true)+
+    '<section class="q" id="sq" style="--c:var(--m3)"></section></div>';
+  G.end=performance.now()+G.dur;
+  nextSpeed();updateHud();tick();
+  timer=setInterval(tick,100);
+}
+function tick(){
+  if(!G||G.mode!==3||!G.running)return;
+  const left=Math.max(0,G.end-performance.now());
+  const tv=$('#tv');if(tv)tv.textContent=Math.ceil(left/1000);
+  const b=$('#bar');if(b)b.style.width=(left/G.dur*100)+'%';
+  const pt=$('#pTime');if(pt)pt.classList.toggle('low',left<=10000);
+  if(left<=0)finishSpeed();
+}
+function nextSpeed(){
+  let v;
+  do{v=pick(G.vs);}while(G.last===v&&G.vs.length>1);
+  G.last=v;
+  const kind=Math.random()<.5?'ps':'pp',m=makeOptions(v,kind);
+  G.cur={v:v,kind:kind,ci:m.ci};G.lock=false;
+  $('#sq').innerHTML='<p class="speed-target">'+(kind==='ps'?'Past simple van':'Voltooid deelwoord van')+'</p>'+
+  '<div class="given" style="margin-bottom:18px"><div><b class="mono" style="margin:0">'+esc(v.inf)+'</b></div><div><b class="nl" style="margin:0;font-size:clamp(22px,5vw,30px)">'+esc(v.nl)+'</b></div></div>'+
+  '<div class="opts">'+m.opts.map(function(o,i){return '<button class="opt" data-act="opt" data-i="'+i+'"><span class="key">'+(i+1)+'</span><span>'+esc(o.t)+'</span></button>';}).join('')+'</div>';
+}
+function answerSpeed(i){
+  if(!G||G.mode!==3||!G.running||G.lock)return;
+  const btns=$$('.opt');if(!btns[i])return;
+  G.lock=true;G.total++;
+  const ok=i===G.cur.ci;
+  if(ok){btns[i].classList.add('ok');award(G.cur.v);}
+  else{btns[i].classList.add('bad');btns[G.cur.ci].classList.add('ok');miss(G.cur.v);}
+  setTimeout(function(){if(G&&G.mode===3&&G.running)nextSpeed();},ok?220:900);
+}
+function finishSpeed(){
+  if(!G||!G.running)return;
+  G.running=false;stopTimer();showResult();
+}
+
+/* ---------- Stand 4: kruiswoordpuzzel ---------- */
+let puzTimed=false;
+const PUZ_DUR=360000,PUZ_TARGET=12,PUZ_MAX=16,PUZ_HINT=3,PUZ_RETRY=5;
+
+/* Eén vorm (of twee vormen aan elkaar) van een werkwoord als puzzelwoord */
+function puzEntry(v,kind){
+  const vs=variants(v[kind]);
+  const word=vs.join('');
+  if(!/^[a-z]+$/.test(word)||word.length<3||word.length>10)return null;
+  return {v:v,kind:kind,word:word,two:vs.length>1};
+}
+function puzEntries(verbs){
+  let cand=shuffle(verbs).slice(0,40);
+  if(cand.length<24){
+    const have={};cand.forEach(function(v){have[v.key]=1;});
+    cand=cand.concat(shuffle(V.filter(function(v){return !have[v.key];})).slice(0,24-cand.length));
+  }
+  const out=[],seen={};
+  cand.forEach(function(v){
+    const k1=Math.random()<.5?'ps':'pp';
+    const e=puzEntry(v,k1)||puzEntry(v,k1==='ps'?'pp':'ps');
+    if(!e||seen[e.word])return;
+    seen[e.word]=1;out.push(e);
+  });
+  return out;
+}
+/* Eén poging: woorden worden steeds gekruist aan letters die al in het raster staan */
+function puzAttempt(entries,target){
+  const N=45,mid=22,D={a:[0,1],d:[1,0]};
+  const ch=new Array(N*N).fill(''),mask=new Array(N*N).fill(0);
+  const placed=[],bb={r0:mid,r1:mid,c0:mid,c1:mid};
+  let cross=0;
+  function can(e,r,c,d){
+    const L=e.word.length,dr=D[d][0],dc=D[d][1],er=r+dr*(L-1),ec=c+dc*(L-1);
+    if(r<1||c<1||er>N-2||ec>N-2)return null;
+    const nr0=Math.min(bb.r0,r),nr1=Math.max(bb.r1,er),nc0=Math.min(bb.c0,c),nc1=Math.max(bb.c1,ec);
+    if(nr1-nr0+1>PUZ_MAX||nc1-nc0+1>PUZ_MAX)return null;
+    if(ch[(r-dr)*N+c-dc]||ch[(er+dr)*N+ec+dc])return null;
+    let x=0;
+    for(let k=0;k<L;k++){
+      const rr=r+dr*k,cc=c+dc*k,i=rr*N+cc;
+      if(ch[i]){
+        if(ch[i]!==e.word[k]||(mask[i]&(d==='a'?1:2)))return null;
+        x++;
+      }else if(ch[(rr+dc)*N+cc+dr]||ch[(rr-dc)*N+cc-dr])return null;
+    }
+    if(x<1)return null;
+    return {x:x,area:(nr1-nr0+1)*(nc1-nc0+1)};
+  }
+  function put(e,r,c,d){
+    const dr=D[d][0],dc=D[d][1];
+    for(let k=0;k<e.word.length;k++){
+      const i=(r+dr*k)*N+c+dc*k;
+      ch[i]=e.word[k];mask[i]|=(d==='a'?1:2);
+    }
+    bb.r0=Math.min(bb.r0,r);bb.c0=Math.min(bb.c0,c);
+    bb.r1=Math.max(bb.r1,r+dr*(e.word.length-1));bb.c1=Math.max(bb.c1,c+dc*(e.word.length-1));
+    placed.push({e:e,r:r,c:c,d:d});
+  }
+  /* maximaal één woord met twee vormen per puzzel */
+  let twoUsed=false;
+  const pool=shuffle(entries).filter(function(e){if(e.two){if(twoUsed)return false;twoUsed=true;}return true;});
+  const keyed=pool.map(function(e){return {e:e,k:e.word.length+Math.random()*4};})
+    .sort(function(a,b){return b.k-a.k;}).map(function(x){return x.e;});
+  const first=keyed[0];
+  put(first,mid,mid-Math.floor(first.word.length/2),'a');
+  bb.r0=bb.r1=mid;
+  let rest=keyed.slice(1),progress=true;
+  while(progress&&placed.length<target&&rest.length){
+    progress=false;
+    const left=[];
+    rest.forEach(function(e){
+      if(placed.length>=target){left.push(e);return;}
+      let bestP=null;
+      placed.forEach(function(p){
+        const nd=p.d==='a'?'d':'a';
+        for(let j=0;j<p.e.word.length;j++){
+          const pr=p.r+(p.d==='d'?j:0),pc=p.c+(p.d==='a'?j:0);
+          for(let i=0;i<e.word.length;i++){
+            if(e.word[i]!==p.e.word[j])continue;
+            const r=pr-(nd==='d'?i:0),c=pc-(nd==='a'?i:0),res=can(e,r,c,nd);
+            if(!res)continue;
+            const s=res.x*10-res.area*.15+Math.random()*3;
+            if(!bestP||s>bestP.s)bestP={s:s,r:r,c:c,d:nd,x:res.x};
+          }
+        }
+      });
+      if(bestP){put(e,bestP.r,bestP.c,bestP.d);cross+=bestP.x;progress=true;}else left.push(e);
+    });
+    rest=left;
+  }
+  const area=(bb.r1-bb.r0+1)*(bb.c1-bb.c0+1);
+  return {placed:placed,bb:bb,score:placed.length*1000+cross*15-area};
+}
+function puzGen(entries,target){
+  let best=null;const t0=Date.now();
+  for(let a=0;a<80;a++){
+    const r=puzAttempt(entries,target);
+    if(!best||r.score>best.score)best=r;
+    if(a>=12&&Date.now()-t0>200)break;
+  }
+  const bb=best.bb;
+  const words=best.placed.map(function(p){
+    return {word:p.e.word,v:p.e.v,kind:p.e.kind,two:p.e.two,len:p.e.word.length,dir:p.d,r:p.r-bb.r0,c:p.c-bb.c0};
+  });
+  const starts={};
+  words.forEach(function(w){starts[w.r*100+w.c]=1;});
+  const num={};
+  Object.keys(starts).map(Number).sort(function(a,b){return a-b;}).forEach(function(k,i){num[k]=i+1;});
+  words.forEach(function(w){w.n=num[w.r*100+w.c];});
+  words.sort(function(a,b){return (a.dir===b.dir?0:(a.dir==='a'?-1:1))||a.n-b.n;});
+  return {rows:bb.r1-bb.r0+1,cols:bb.c1-bb.c0+1,words:words};
+}
+
+function startPuzzle(){
+  track('/start/kruiswoord-'+pool+(puzTimed?'-tijd':''),'Start: Kruiswoordpuzzel ('+pool+(puzTimed?', op tijd':', rustig')+')');
+  const gen=puzGen(puzEntries(poolVerbs()),PUZ_TARGET);
+  const cells={};
+  gen.words.forEach(function(w,i){
+    w.cells=[];w.state='open';w.failed=false;w.bad=false;
+    for(let k=0;k<w.len;k++){
+      const r=w.r+(w.dir==='d'?k:0),c=w.c+(w.dir==='a'?k:0),key=r*100+c;
+      if(!cells[key])cells[key]={k:key,r:r,c:c,letter:w.word[k],ch:'',ws:[],lock:false,hint:false,n:0};
+      cells[key].ws.push(i);w.cells.push(key);
+    }
+    cells[w.r*100+w.c].n=w.n;
+  });
+  G=newG(4,{timed:puzTimed,running:true,dur:PUZ_DUR,hints:0,bonus:0,timeUp:false,confirm:false,sel:0,cur:null,
+    puz:{rows:gen.rows,cols:gen.cols,words:gen.words,cells:cells,els:{},inps:{}}});
+  G.queue=gen.words;
+  puzRender();
+  if(G.timed){G.end=performance.now()+G.dur;puzTick();timer=setInterval(puzTick,250);}
+  puzSelect(0,null,true);
+  window.scrollTo(0,0);
+}
+function puzClueText(w){
+  return (w.kind==='ps'?'Past simple':'Voltooid deelwoord')+' van <i>'+esc(w.v.inf)+'</i> ('+esc(w.v.nl)+')'+
+    (w.two?' <em class="pz-tag">2 vormen</em> <span class="pz-sub">aan elkaar, in de volgorde van het spiekbriefje</span>':'')+
+    ' <span class="pz-len">· '+w.len+' letters</span>';
+}
+function puzRender(){
+  const P=G.puz;
+  let grid='';
+  for(let r=0;r<P.rows;r++)for(let c=0;c<P.cols;c++){
+    const cell=P.cells[r*100+c];
+    if(!cell){grid+='<span class="pz-e"></span>';continue;}
+    grid+='<div class="pz-c" data-act="cell" data-k="'+cell.k+'">'+(cell.n?'<span class="pz-n">'+cell.n+'</span>':'')+
+      '<input class="pz-i" data-k="'+cell.k+'" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Rij '+(r+1)+', kolom '+(c+1)+(cell.n?', nummer '+cell.n:'')+'"></div>';
+  }
+  const list=function(dir){
+    return '<ul class="pz-list">'+P.words.map(function(w,i){
+      if(w.dir!==dir)return '';
+      return '<li><button type="button" class="pz-clue" data-act="clue" data-i="'+i+'"><b>'+w.n+'</b><span>'+puzClueText(w)+'</span></button></li>';
+    }).join('')+'</ul>';
+  };
+  const timePill=G.timed?'<span class="pill" id="pTime">'+ICO.clock+'<b id="tv">6:00</b></span>':'';
+  app.innerHTML='<div class="game puzw" style="--c:var(--m4)">'+
+    hudHtml(timePill+'<span class="pill" id="pHints">Hints <b>0</b></span>',G.timed)+
+    '<section class="q" style="--c:var(--m4)">'+
+    '<p class="kicker">Kruiswoordpuzzel · '+(G.timed?'op tijd':'rustig')+' · '+P.words.length+' woorden</p>'+
+    '<p class="pz-help">Klik op een vakje of aanwijzing en typ de gevraagde vorm. Tab of Enter: volgend woord. Spatie: draai de richting. Een hint onthult één letter en kost '+PUZ_HINT+' punten bij dat woord.</p>'+
+    '<div class="pz-layout"><div class="pz-left">'+
+      '<div class="pz-cur" id="pzcur" aria-live="polite"></div>'+
+      '<div class="pz-gridwrap"><div class="pz-grid" id="pz" style="--n:'+P.cols+'">'+grid+'</div></div>'+
+    '</div><div class="pz-clues"><div><h3>Horizontaal</h3>'+list('a')+'</div><div><h3>Verticaal</h3>'+list('d')+'</div></div></div>'+
+    '<div class="actions"><button type="button" class="btn outline" data-act="phint">'+ICO.bulb+'<span>Hint</span></button>'+
+    '<button type="button" class="btn primary" data-act="pcheck">Controleer</button>'+
+    '<button type="button" class="btn outline" id="pfin" data-act="pfin">Rond af</button></div>'+
+    '<div class="fb" id="fb" aria-live="polite"></div></section></div>';
+  $$('.pz-c').forEach(function(el){P.els[el.dataset.k]=el;P.inps[el.dataset.k]=$('.pz-i',el);});
+  updateHud();
+}
+function puzSelect(i,key,noFocus){
+  const P=G.puz,w=P.words[i];
+  if(key==null){key=w.cells.filter(function(k){return !P.cells[k].ch;})[0];if(key==null)key=w.cells[0];}
+  G.sel=i;G.cur=key;
+  $$('.pz-c.act,.pz-c.cur').forEach(function(el){el.classList.remove('act','cur');});
+  w.cells.forEach(function(k){P.els[k].classList.add('act');});
+  P.els[key].classList.add('cur');
+  $$('.pz-clue.act').forEach(function(el){el.classList.remove('act');});
+  const ce=$('.pz-clue[data-i="'+i+'"]');if(ce)ce.classList.add('act');
+  $('#pzcur').innerHTML='<b>'+w.n+' '+(w.dir==='a'?'horizontaal':'verticaal')+'</b><span>'+puzClueText(w)+'</span>';
+  if(!noFocus){
+    const inp=P.inps[key];
+    inp.focus({preventScroll:true});
+    if(inp.select)inp.select();
+    P.els[key].scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+}
+function puzPaint(k){
+  const P=G.puz,cell=P.cells[k],el=P.els[k];
+  const ok=cell.ws.some(function(j){return P.words[j].state==='ok';});
+  const bad=!ok&&cell.ws.some(function(j){return P.words[j].bad;});
+  el.classList.toggle('ok',ok);el.classList.toggle('bad',bad);el.classList.toggle('hint',cell.hint&&!ok);
+}
+function puzTouch(cell){
+  /* een letter is veranderd: foutmarkering van de woorden in dit vakje vervalt */
+  const P=G.puz;
+  G.confirm=false;
+  cell.ws.forEach(function(j){
+    const w=P.words[j];
+    if(w.bad){w.bad=false;w.cells.forEach(puzPaint);}
+  });
+  const f=$('#pfin');if(f)f.textContent='Rond af';
+}
+function puzStep(dir){
+  const P=G.puz,w=P.words[G.sel];
+  let i=w.cells.indexOf(G.cur)+dir;
+  while(i>=0&&i<w.cells.length){
+    const c=P.cells[w.cells[i]];
+    if(!c.lock&&!c.hint){puzSelect(G.sel,w.cells[i]);return true;}
+    i+=dir;
+  }
+  return false;
+}
+function puzInput(inp){
+  const cell=G.puz.cells[inp.dataset.k];
+  if(cell.lock||cell.hint){inp.value=cell.ch;return;}
+  const ch=(inp.value||'').toLowerCase().replace(/[^a-z]/g,'').slice(-1);
+  inp.value=ch;cell.ch=ch;
+  puzTouch(cell);
+  if(ch)puzStep(1);
+}
+function puzMove(dr,dc){
+  const P=G.puz,cur=P.cells[G.cur];
+  const nk=(cur.r+dr)*100+cur.c+dc,n=P.cells[nk];
+  if(!n)return;
+  const want=dr?'d':'a';
+  let j=n.ws.filter(function(x){return P.words[x].dir===want;})[0];
+  if(j==null)j=n.ws[0];
+  puzSelect(j,nk);
+}
+function puzKey(e,inp){
+  const P=G.puz,cell=P.cells[inp.dataset.k];
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==='Backspace'){
+    if(cell.ch&&!cell.lock&&!cell.hint)return;
+    e.preventDefault();
+    const w=P.words[G.sel];let i=w.cells.indexOf(G.cur)-1;
+    while(i>=0&&(P.cells[w.cells[i]].lock||P.cells[w.cells[i]].hint))i--;
+    if(i<0)return;
+    const pc=P.cells[w.cells[i]];
+    pc.ch='';P.inps[pc.k].value='';puzTouch(pc);
+    puzSelect(G.sel,pc.k);
+  }else if(k==='ArrowLeft'){e.preventDefault();puzMove(0,-1);}
+  else if(k==='ArrowRight'){e.preventDefault();puzMove(0,1);}
+  else if(k==='ArrowUp'){e.preventDefault();puzMove(-1,0);}
+  else if(k==='ArrowDown'){e.preventDefault();puzMove(1,0);}
+  else if(k==='Tab'||k==='Enter'){
+    e.preventDefault();
+    const n=P.words.length;
+    puzSelect((G.sel+(e.shiftKey?n-1:1))%n,null);
+  }else if(k===' '){
+    e.preventDefault();
+    if(cell.ws.length>1)puzSelect(cell.ws.filter(function(j){return j!==G.sel;})[0],cell.k);
+  }else if(k.length===1&&!/[a-zA-Z]/.test(k)){e.preventDefault();}
+}
+function puzLock(w){
+  const P=G.puz;
+  w.state='ok';w.bad=false;
+  w.cells.forEach(function(k){
+    const c=P.cells[k];c.lock=true;c.ch=c.letter;
+    P.inps[k].value=c.letter;P.inps[k].readOnly=true;
+  });
+  w.cells.forEach(puzPaint);
+  const ce=$('.pz-clue[data-i="'+P.words.indexOf(w)+'"]');if(ce)ce.classList.add('done');
+}
+/* Controleer alle volledig ingevulde woorden. Eerste keer goed: volle punten. Na verbeteren: halve punten. */
+function puzCheck(silent){
+  const P=G.puz;
+  let okN=0,badN=0,newOk=0;
+  P.words.forEach(function(w){
+    if(w.state==='ok')return;
+    const typed=w.cells.map(function(k){return P.cells[k].ch||'';}).join('');
+    if(typed.length<w.len)return;
+    if(typed===w.word){
+      puzLock(w);newOk++;
+      const pen=PUZ_HINT*(w.hintN||0);
+      if(!w.failed){G.total++;award(w.v);G.score=Math.max(0,G.score-pen);updateHud();}
+      else{const g=Math.max(0,PUZ_RETRY-pen);G.score+=g;updateHud();showPtsFloat(g);}
+    }else{
+      w.bad=true;badN++;w.cells.forEach(puzPaint);
+      if(!w.failed){w.failed=true;G.total++;miss(w.v);}
+    }
+  });
+  P.words.forEach(function(w){if(w.state==='ok')okN++;});
+  updateHud();
+  const all=okN===P.words.length;
+  const f=$('#pfin');if(f)f.textContent=all?'Bekijk resultaat':'Rond af';
+  if(silent)return;
+  G.confirm=false;
+  const open=P.words.length-okN-badN;
+  $('#fb').innerHTML=all?'<p class="msg-good">Alle woorden goed! Klik op Bekijk resultaat.</p>':
+    (newOk+badN===0?'<p class="note">Vul eerst minstens één woord helemaal in en klik dan op Controleer.</p>':
+    '<p class="'+(badN?'note':'msg-good')+'">'+(newOk?newOk+' woord'+(newOk>1?'en':'')+' goed. ':'')+(badN?badN+' woord'+(badN>1?'en':'')+' fout (rood). Pas ze aan en controleer opnieuw. ':'')+'</p>'+
+    (open?'<p class="why">Nog '+open+' woord'+(open>1?'en':'')+' niet volledig ingevuld.</p>':''));
+  puzSelect(G.sel,G.cur);
+}
+function puzHint(){
+  const P=G.puz,w=P.words[G.sel];
+  if(w.state==='ok'){$('#fb').innerHTML='<p class="note">Dit woord is al goed.</p>';return;}
+  let k=null;
+  for(let i=0;i<w.cells.length;i++){
+    const c=P.cells[w.cells[i]];
+    if(!c.lock&&!c.hint&&c.ch!==c.letter){k=c.k;break;}
+  }
+  if(k==null){$('#fb').innerHTML='<p class="why">Alle letters staan al goed. Klik op Controleer.</p>';return;}
+  const c=P.cells[k];
+  c.ch=c.letter;c.hint=true;
+  P.inps[k].value=c.letter;P.inps[k].readOnly=true;
+  G.hints++;w.hintN=(w.hintN||0)+1;
+  puzTouch(c);puzPaint(k);updateHud();
+  $('#fb').innerHTML='<p class="why">Hint gebruikt: dit woord levert '+PUZ_HINT+' punten minder op per hint.</p>';
+  puzSelect(G.sel,k);
+}
+function puzFinish(timeUp){
+  if(!G||G.mode!==4||!G.running)return;
+  const P=G.puz;
+  puzCheck(true);
+  const open=P.words.filter(function(w){return w.state!=='ok';});
+  if(open.length&&!timeUp&&!G.confirm){
+    G.confirm=true;
+    $('#fb').innerHTML='<p class="note">Er zijn nog '+open.length+' woorden niet goed. Klik nogmaals op Rond af om af te ronden.</p>';
+    return;
+  }
+  G.running=false;stopTimer();G.timeUp=!!timeUp;
+  if(G.timed&&!timeUp){
+    const left=Math.max(0,G.end-performance.now());
+    G.bonus=Math.floor(left/1000/2*(P.words.length-open.length)/P.words.length);
+    G.score+=G.bonus;
+  }
+  open.forEach(function(w){if(!w.failed){w.failed=true;G.total++;miss(w.v);}});
+  showResult();
+}
+function puzTick(){
+  if(!G||G.mode!==4||!G.running||!G.timed)return;
+  const left=Math.max(0,G.end-performance.now()),s=Math.ceil(left/1000);
+  const tv=$('#tv');if(tv)tv.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const b=$('#bar');if(b)b.style.width=(left/G.dur*100)+'%';
+  const pt=$('#pTime');if(pt)pt.classList.toggle('low',left<=30000);
+  if(left<=0)puzFinish(true);
+}
+
+/* ---------- Resultaat ---------- */
+function finish(){stopTimer();showResult();}
+function showResult(){
+  const slug=G.mode===1?'rijtjes-stampen':(G.mode===2?'in-de-context':(G.mode===3?'speedrun':'kruiswoord'+(G.timed?'-tijd':'')));
+  track('/klaar/'+slug,'Klaar: '+NAMES[G.mode]);
+  const key='m'+G.mode,noRec=G.mode===4&&!G.timed,prev=hi[key]||0,rec=!noRec&&G.score>prev&&G.score>0;
+  if(rec){hi[key]=G.score;saveHi();}
+  const acc=G.total?Math.round(G.correct/G.total*100):0;
+  const missed=Array.from(G.missed.values());
+  G.lastMissed=missed;
+  const title=(acc===100&&G.total>0)?'Foutloos!':acc>=90?'Bijna foutloos.':acc>=70?'Goed bezig.':acc>=50?'Op de goede weg.':'Nog even blijven oefenen.';
+  const c='var(--m'+G.mode+')';
+  const rows=missed.map(function(v){return '<tr><td class="m spk-word" data-act="spk" data-txt="'+esc(v.inf+', '+v.ps+', '+v.pp)+'" title="Klik om te luisteren">'+esc(v.inf)+'</td><td class="m">'+esc(v.ps)+'</td><td class="m">'+esc(v.pp)+'</td><td class="nl">'+esc(v.nl)+'</td></tr>';}).join('');
+  app.innerHTML='<div class="game" style="--c:'+c+'">'+top('')+
+  '<section class="q" style="--c:'+c+'"><p class="kicker">'+NAMES[G.mode]+(G.mode===3?' · tijd om':(G.mode===4?(G.timeUp?' · tijd om':(G.timed?' · op tijd':' · rustig')):' · klaar'))+'</p>'+
+  (rec?'<span class="badge">'+ICO.trophy+'Nieuw record</span>':'')+
+  '<p class="score">'+G.score+'<span style="font-size:.28em;letter-spacing:0;margin-left:10px;color:var(--muted)">punten</span></p>'+
+  '<p class="lead" style="margin-top:6px">'+title+(rec||noRec?'':(prev?' Je record is '+prev+'.':''))+'</p>'+
+  '<div class="stats"><div class="stat"><span class="lab">Goed</span><b>'+G.correct+' / '+G.total+'</b></div>'+
+  '<div class="stat"><span class="lab">Nauwkeurigheid</span><b>'+acc+'%</b></div>'+
+  '<div class="stat"><span class="lab">Beste streak</span><b>'+G.best+'</b></div>'+
+  (G.mode===4?'<div class="stat"><span class="lab">Hints</span><b>'+G.hints+'</b></div>'+(G.timed?'<div class="stat"><span class="lab">Tijdbonus</span><b>+'+G.bonus+'</b></div>':''):'')+'</div>'+
+  '<div class="actions"><button class="btn primary" data-act="again">Opnieuw</button>'+
+  (missed.length?'<button class="btn outline" data-act="fix">Oefen je fouten ('+missed.length+')</button>':'')+
+  '<button class="btn ghost" data-act="home">Naar start</button></div>'+
+  (missed.length?'<div class="missed"><h3>Hier ging het mis</h3><div class="tblwrap"><table><thead><tr><th>Infinitive</th><th>Past simple</th><th>Voltooid dw.</th><th>Vertaling</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>':'')+
+  '</section></div>';
+}
+
+/* ---------- Events ---------- */
+app.addEventListener('click',function(e){
+  const t=e.target.closest('[data-act]');if(!t||!app.contains(t))return;
+  const a=t.dataset.act;
+  if(a==='theme')return toggleTheme();
+  if(a==='home'||a==='stop')return home();
+  if(a==='cheat')return cheatView();
+  if(a==='pool'){const p=t.dataset.pool;pool=(p==='all'||p==='weak'||p==='top')?p:Number(p);return home();}
+  if(a==='clearweak'){weak={};saveWeak();pool='all';return home();}
+  if(a==='start1')return startDrill(poolVerbs());
+  if(a==='start2')return startCtx(poolVerbs());
+  if(a==='start3')return speedIntro();
+  if(a==='start4')return startPuzzle();
+  if(a==='ptime'){puzTimed=t.dataset.v==='1';return home();}
+  if(a==='go3')return startSpeed();
+  if(a==='again'){
+    if(G.mode===1)return startDrill(poolVerbs());
+    if(G.mode===2)return startCtx(poolVerbs());
+    if(G.mode===4)return startPuzzle();
+    return startSpeed();
+  }
+  if(a==='fix'){const m=G.lastMissed||[];return G.mode===2?startCtx(m):startDrill(m);}
+  if(a==='tense'&&G&&G.mode===2&&!G.checked){
+    G.chosen=t.dataset.t;
+    $$('.segb').forEach(function(b){b.setAttribute('aria-checked',String(b===t));b.classList.toggle('sel',b===t);});
+    const g=$('#gap');if(g)g.focus({preventScroll:true});
+    return;
+  }
+  if(a==='opt')return answerSpeed(Number(t.dataset.i));
+  if(G&&G.mode===4){
+    if(a==='cell'){
+      const k=Number(t.dataset.k),cell=G.puz.cells[k];
+      let i;
+      if(G.cur===k&&cell.ws.length>1)i=cell.ws.filter(function(j){return j!==G.sel;})[0];
+      else if(cell.ws.indexOf(G.sel)>-1)i=G.sel;
+      else i=cell.ws[0];
+      return puzSelect(i,k);
+    }
+    if(a==='clue')return puzSelect(Number(t.dataset.i),null);
+    if(a==='pcheck')return puzCheck(false);
+    if(a==='phint')return puzHint();
+    if(a==='pfin')return puzFinish(false);
+  }
+  if(a==='cl'){const l=t.dataset.l;cheat.l=(l==='all'||l==='weak'||l==='top')?l:Number(l);return cheatView();}
+  if(a==='hide'){const k=t.dataset.col;cheat.hide[k]=!cheat.hide[k];t.setAttribute('aria-pressed',String(cheat.hide[k]));return fillCheat();}
+  if(a==='rev'){t.classList.toggle('rev');return;}
+  if(a==='spk'){speak(t.dataset.txt,t.dataset.lang);return;}
+});
+app.addEventListener('change',function(e){if(e.target&&e.target.id==='hard')hard=e.target.checked;});
+app.addEventListener('input',function(e){
+  if(G&&G.mode===4&&G.running&&e.target.classList&&e.target.classList.contains('pz-i'))puzInput(e.target);
+});
+app.addEventListener('keydown',function(e){
+  if(G&&G.mode===4&&G.running&&e.target.classList&&e.target.classList.contains('pz-i'))puzKey(e,e.target);
+});
+app.addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!G)return;
+  if(G.mode===1)drillSubmit();else if(G.mode===2)ctxSubmit();
+});
+document.addEventListener('keydown',function(e){
+  if(G&&G.mode===3&&G.running&&!G.lock&&/^[1-4]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)answerSpeed(Number(e.key)-1);
+});
+
+home();
+})();
+</script>
+
+<script data-goatcounter="https://hendr-english.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
